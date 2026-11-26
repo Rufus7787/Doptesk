@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Doptesk</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-size='18' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3ED%3C/text%3E%3C/svg%3E" />
+<style>
+  /* ============================================================
+     Design tokens
+     ============================================================ */
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --text-faint: #94a3b8;
+    --brand: #2563eb;
+    --brand-dark: #1d4ed8;
+    --brand-soft: #eff6ff;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+    --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.18);
+    --radius: 10px;
+    --radius-sm: 6px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button { font-family: inherit; cursor: pointer; }
+  input, select, textarea { font-family: inherit; font-size: 14px; }
+
+  /* ============================================================
+     Top navigation bar
+     ============================================================ */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 56px;
+    padding: 0 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .brand .logo {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--brand), #4f46e5);
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .brand .sub {
+    font-weight: 500;
+    font-size: 12px;
+    color: var(--text-muted);
+    padding-left: 10px;
+    border-left: 1px solid var(--border);
+  }
+
+  .topbar .spacer { flex: 1; }
+
+  .search-wrap {
+    position: relative;
+    width: 320px;
+    max-width: 40vw;
+  }
+  .search-wrap svg {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    color: var(--text-faint);
+    pointer-events: none;
+  }
+  .search-wrap input {
+    width: 100%;
+    padding: 8px 12px 8px 34px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    transition: border-color .15s, box-shadow .15s, background .15s;
+  }
+  .search-wrap input:focus {
+    outline: none;
+    border-color: var(--brand);
+    background: #fff;
+    box-shadow: 0 0 0 3px var(--brand-soft);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    font-weight: 600;
+    font-size: 13px;
+    transition: background .15s, border-color .15s, box-shadow .15s, transform .05s;
+    white-space: nowrap;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--brand); color: #fff; }
+  .btn-primary:hover { background: var(--brand-dark); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-muted);
+    border-color: var(--border-strong);
+  }
+  .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+  .btn-subtle { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+  .btn-subtle:hover { background: #eef2f7; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+  }
+  .icon-btn:hover { background: var(--surface-2); color: var(--text); }
+  .icon-btn svg { width: 18px; height: 18px; }
+
+  /* ============================================================
+     Layout shell
+     ============================================================ */
+  .shell {
+    display: flex;
+    align-items: flex-start;
+    min-height: calc(100vh - 56px);
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 16px 12px;
+    position: sticky;
+    top: 56px;
+    height: calc(100vh - 56px);
+    overflow-y: auto;
+    transition: margin-left .2s ease, width .2s ease;
+  }
+  .sidebar.collapsed { margin-left: -220px; }
+  .sidebar h4 {
+    margin: 4px 8px 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--text-faint);
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 10px;
+    border: none;
+    background: transparent;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    font-weight: 500;
+    text-align: left;
+    margin-bottom: 2px;
+  }
+  .nav-item:hover { background: var(--surface-2); color: var(--text); }
+  .nav-item.active { background: var(--brand-soft); color: var(--brand-dark); font-weight: 600; }
+  .nav-item svg { width: 17px; height: 17px; flex-shrink: 0; }
+  .nav-item .count {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--border);
+    color: var(--text-muted);
+    border-radius: 20px;
+    padding: 1px 8px;
+  }
+  .nav-item.active .count { background: var(--brand); color: #fff; }
+
+  /* Main content */
+  .main {
+    flex: 1;
+    min-width: 0;
+    padding: 24px;
+  }
+
+  .page-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .page-head h1 {
+    font-size: 20px;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .page-head .meta { color: var(--text-muted); font-size: 13px; }
+  .page-head .spacer { flex: 1; }
+
+  /* Filter tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .tab {
+    padding: 7px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .tab:hover { border-color: var(--border-strong); color: var(--text); }
+  .tab.active { background: var(--text); color: #fff; border-color: var(--text); }
+  .tab .pill {
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(0,0,0,.08);
+    border-radius: 20px;
+    padding: 0 7px;
+  }
+  .tab.active .pill { background: rgba(255,255,255,.25); }
+
+  /* Toolbar (sort) */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .toolbar .label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+  .sort-group { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+  .sort-group button {
+    padding: 6px 12px;
+    border: none;
+    background: var(--surface);
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 12px;
+    border-right: 1px solid var(--border);
+  }
+  .sort-group button:last-child { border-right: none; }
+  .sort-group button.active { background: var(--brand-soft); color: var(--brand-dark); }
+  .sort-group button:hover:not(.active) { background: var(--surface-2); }
+
+  /* ============================================================
+     Table
+     ============================================================ */
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+  .table-scroll { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 760px;
+  }
+  thead th {
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--text-muted);
+    font-weight: 700;
+    padding: 12px 16px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    user-select: none;
+  }
+  thead th.sortable { cursor: pointer; }
+  thead th.sortable:hover { color: var(--text); }
+  thead th .arrow { opacity: .4; font-size: 10px; margin-left: 4px; }
+  thead th.sorted .arrow { opacity: 1; color: var(--brand); }
+
+  tbody td {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tbody tr { cursor: pointer; transition: background .1s; }
+  tbody tr:hover { background: var(--brand-soft); }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .tid { font-weight: 700; color: var(--brand-dark); font-variant-numeric: tabular-nums; }
+  .caller-cell { display: flex; flex-direction: column; }
+  .caller-cell .name { font-weight: 600; }
+  .caller-cell .email { font-size: 12px; color: var(--text-faint); }
+  .subject-cell { max-width: 320px; }
+  .subject-cell .subj { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .date-cell { color: var(--text-muted); font-size: 13px; white-space: nowrap; }
+
+  .empty {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--text-muted);
+  }
+  .empty svg { width: 40px; height: 40px; color: var(--border-strong); margin-bottom: 10px; }
+
+  /* ============================================================
+     Badges
+     ============================================================ */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    line-height: 1.4;
+  }
+  .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+  /* Priority */
+  .p-critical { background: var(--danger-soft); color: var(--danger); }
+  .p-high     { background: #fff7ed; color: #ea580c; }
+  .p-medium   { background: #fefce8; color: #ca8a04; }
+  .p-low      { background: #f0fdf4; color: #16a34a; }
+
+  /* Status */
+  .s-new        { background: var(--brand-soft); color: var(--brand-dark); }
+  .s-inprogress { background: #eff6ff; color: #2563eb; }
+  .s-waiting    { background: #fefce8; color: #a16207; }
+  .s-resolved   { background: #f0fdf4; color: #15803d; }
+  .s-closed     { background: #f1f5f9; color: #475569; }
+
+  .cat {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .cat .ico {
+    width: 26px; height: 26px;
+    border-radius: 7px;
+    display: grid; place-items: center;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .cat .ico svg { width: 15px; height: 15px; }
+
+  .assignee { display: flex; align-items: center; gap: 8px; }
+  .avatar {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 11px; font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .assignee.unassigned { color: var(--text-faint); font-style: italic; }
+
+  /* ============================================================
+     Modal / overlay
+     ============================================================ */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 20px;
+    z-index: 100;
+    overflow-y: auto;
+  }
+  .overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border-radius: 14px;
+    box-shadow: var(--shadow-lg);
+    width: 100%;
+    max-width: 560px;
+    animation: pop .18s ease;
+    overflow: hidden;
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(12px) scale(.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-head h2 { margin: 0; font-size: 17px; }
+  .modal-head .spacer { flex: 1; }
+  .modal-body { padding: 22px; }
+  .modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 16px 22px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+
+  /* Forms */
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block;
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+  .field label .req { color: var(--danger); }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .field textarea { resize: vertical; min-height: 90px; }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px var(--brand-soft);
+  }
+  .field.invalid input, .field.invalid select, .field.invalid textarea {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px var(--danger-soft);
+  }
+  .field .err { color: var(--danger); font-size: 12px; margin-top: 5px; display: none; }
+  .field.invalid .err { display: block; }
+  .field .hint { color: var(--text-faint); font-size: 12px; margin-top: 5px; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  /* ============================================================
+     Ticket detail view
+     ============================================================ */
+  .detail-modal { max-width: 960px; }
+  .detail-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .detail-head .title-block { flex: 1; min-width: 0; }
+  .detail-head .tid-line { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; flex-wrap: wrap; }
+  .detail-head h2 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
+  .detail-head .created { font-size: 12px; color: var(--text-faint); }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: 420px;
+  }
+
+  /* Sidebar (metadata) */
+  .meta-panel {
+    border-right: 1px solid var(--border);
+    padding: 20px;
+    background: var(--surface-2);
+  }
+  .meta-panel h3 {
+    margin: 0 0 14px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--text-faint);
+  }
+  .meta-row { margin-bottom: 16px; }
+  .meta-row .k {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--text-faint);
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+  .meta-row .v { font-size: 14px; font-weight: 500; }
+  .meta-row .v.muted { color: var(--text-muted); font-weight: 400; }
+  .meta-row select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    font-weight: 600;
+  }
+  .meta-row select:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+  .caller-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .caller-card .info { min-width: 0; }
+  .caller-card .info .n { font-weight: 600; font-size: 13px; }
+  .caller-card .info .e { font-size: 12px; color: var(--text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Activity / work log */
+  .activity-panel { display: flex; flex-direction: column; min-width: 0; }
+  .activity-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .activity-head h3 { margin: 0; font-size: 14px; }
+  .activity-head .spacer { flex: 1; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .swatch { width: 12px; height: 12px; border-radius: 3px; }
+  .swatch.internal { background: #fef9c3; border: 1px solid #fde68a; }
+  .swatch.public { background: var(--brand-soft); border: 1px solid #bfdbfe; }
+  .swatch.system { background: var(--surface-2); border: 1px solid var(--border); }
+
+  .log {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-height: 460px;
+  }
+
+  .entry { display: flex; gap: 12px; }
+  .entry .avatar { margin-top: 2px; }
+  .entry .body { flex: 1; min-width: 0; }
+  .entry .head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+  .entry .head .author { font-weight: 700; font-size: 13px; }
+  .entry .head .time { font-size: 12px; color: var(--text-faint); }
+  .entry .head .tag {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    padding: 1px 7px;
+    border-radius: 20px;
+  }
+  .tag.internal { background: #fef9c3; color: #a16207; }
+  .tag.public { background: var(--brand-soft); color: var(--brand-dark); }
+  .tag.system { background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); }
+
+  .bubble {
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    border: 1px solid var(--border);
+    background: #fff;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .entry.internal .bubble { background: #fefce8; border-color: #fde68a; }
+  .entry.public .bubble { background: var(--brand-soft); border-color: #bfdbfe; }
+  .entry.system .bubble {
+    background: var(--surface-2);
+    border-style: dashed;
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-style: italic;
+  }
+
+  /* Composer */
+  .composer {
+    border-top: 1px solid var(--border);
+    padding: 16px 20px;
+    background: var(--surface-2);
+  }
+  .composer .controls { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
+  .composer .controls input, .composer .controls select {
+    padding: 7px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: #fff;
+  }
+  .composer .controls input { width: 180px; }
+  .composer .controls input:focus, .composer .controls select:focus {
+    outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft);
+  }
+  .seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); overflow: hidden; }
+  .seg button {
+    padding: 7px 12px;
+    border: none;
+    background: #fff;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 12px;
+    border-right: 1px solid var(--border);
+  }
+  .seg button:last-child { border-right: none; }
+  .seg button.active.internal { background: #fef9c3; color: #a16207; }
+  .seg button.active.public { background: var(--brand-soft); color: var(--brand-dark); }
+  .composer textarea {
+    width: 100%;
+    min-height: 70px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    resize: vertical;
+  }
+  .composer textarea:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+  .composer .actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+
+  /* Toast */
+  .toast-wrap {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .toast {
+    background: var(--text);
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-lg);
+    font-weight: 600;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: slideIn .2s ease;
+  }
+  .toast .ico { color: #4ade80; }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  /* Responsive */
+  @media (max-width: 860px) {
+    .detail-grid { grid-template-columns: 1fr; }
+    .meta-panel { border-right: none; border-bottom: 1px solid var(--border); }
+    .search-wrap { width: 180px; }
+    .brand .sub { display: none; }
+  }
+  @media (max-width: 640px) {
+    .sidebar { position: fixed; z-index: 40; box-shadow: var(--shadow-lg); }
+    .sidebar.collapsed { margin-left: -240px; }
+    .main { padding: 16px; }
+    .row-2 { grid-template-columns: 1fr; }
+  }
+  /* ===== Aanvullingen voor de Nederlandse versie ===== */
+  .p-P1 { background: var(--danger-soft); color: var(--danger); }
+  .p-P2 { background: #fff7ed; color: #ea580c; }
+  .p-P3 { background: #fefce8; color: #ca8a04; }
+  .p-P4 { background: #f0fdf4; color: #16a34a; }
+  .s-aangemeld   { background: var(--brand-soft); color: var(--brand-dark); }
+  .s-behandeling { background: #eef2ff; color: #4338ca; }
+  .s-wacht       { background: #fefce8; color: #a16207; }
+  .s-afgemeld    { background: #f0fdf4; color: #15803d; }
+  .s-gesloten    { background: #f1f5f9; color: #475569; }
+  .tid { white-space: nowrap; }
+  .assignee .subtle { white-space: nowrap; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: -6px 0 14px; }
+  .chips:empty { display: none; }
+  .chips .lbl { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 11px; border-radius: 20px;
+          background: var(--brand-soft); color: var(--brand-dark); border: 1px solid #bfdbfe; font-size: 12.5px; font-weight: 600; }
+  .chip .k { font-weight: 500; color: var(--text-muted); }
+  .chip button { border: none; background: transparent; color: inherit; width: 18px; height: 18px; border-radius: 50%;
+                 display: grid; place-items: center; font-size: 13px; line-height: 1; padding: 0; }
+  .chip button:hover { background: #bfdbfe; }
+  .chips .wis { border: none; background: none; color: var(--text-muted); font-size: 12px; font-weight: 600; text-decoration: underline; padding: 0 4px; }
+  .chips .wis:hover { color: var(--text); }
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+          padding: 6px 12px; font-size: 12px; color: var(--text-muted); }
+  .stat b { color: var(--text); font-size: 15px; margin-right: 4px; }
+  .stat.warn b { color: var(--danger); }
+  .sidebar select { width: 100%; padding: 7px 8px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+                    background: #fff; margin: 0 0 6px; font-size: 13px; }
+  .whoami { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
+  .whoami select { padding: 6px 8px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: #fff; font-size: 13px; }
+  .subtle { font-size: 12px; color: var(--text-faint); }
+  .late { color: var(--danger); font-weight: 600; }
+  .pager { display: inline-flex; gap: 6px; align-items: center; }
+  .modal.wide { max-width: 780px; }
+  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .prio-preview { display: flex; align-items: center; height: 38px; }
+  .counter { float: right; font-weight: 400; color: var(--text-faint); font-size: 12px; }
+  .verzoek-box { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: #fff; margin-bottom: 4px; }
+  .verzoek-box .k { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-faint); font-weight: 700; margin-bottom: 4px; }
+  .verzoek-box .t { white-space: pre-wrap; }
+  .oplossing-box { border: 1px solid #bbf7d0; background: #f0fdf4; border-radius: 10px; padding: 12px 14px; }
+  .oplossing-box .k { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #15803d; font-weight: 700; margin-bottom: 4px; }
+  .entry.melder .bubble { background: #f5f3ff; border-color: #ddd6fe; }
+  .tag.melder { background: #f5f3ff; color: #6d28d9; }
+  .swatch.melder { background: #f5f3ff; border: 1px solid #ddd6fe; }
+  .seg button.active.melder { background: #f5f3ff; color: #6d28d9; }
+  .seg button.active.oplossing { background: #f0fdf4; color: #15803d; }
+  .link { color: var(--brand-dark); cursor: pointer; font-weight: 600; text-decoration: none; }
+  .link:hover { text-decoration: underline; }
+  .linked-list { font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+  .meta-row .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .meta-row select:disabled { background: var(--surface-2); color: var(--text-muted); }
+</style>
+</head>
+<body>
+
+  <!-- ===================== Bovenbalk ===================== -->
+  <header class="topbar">
+    <button class="icon-btn" id="toggleSidebar" title="Zijbalk tonen/verbergen" aria-label="Zijbalk tonen/verbergen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="brand">
+      <span class="logo">D</span>
+      Doptesk
+      <span class="sub">Demo-omgeving</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="searchInput" placeholder="Zoek op nummer, melder, klant of tekst…" autocomplete="off" />
+    </div>
+    <label class="whoami">Ingelogd als
+      <select id="whoami"></select>
+    </label>
+    <button class="btn btn-primary" id="newTicketBtn">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Nieuwe melding
+    </button>
+  </header>
+
+  <div class="shell">
+    <!-- ===================== Zijbalk ===================== -->
+    <aside class="sidebar" id="sidebar">
+      <h4>Wachtrij</h4>
+      <nav id="statusNav"></nav>
+      <h4 style="margin-top:22px;">Prioriteit (open)</h4>
+      <nav id="priorityNav"></nav>
+      <h4 style="margin-top:22px;">Behandelaarsgroep</h4>
+      <select id="groupFilter"></select>
+      <h4 style="margin-top:14px;">Klant</h4>
+      <select id="klantFilter"></select>
+    </aside>
+
+    <!-- ===================== Hoofdscherm ===================== -->
+    <main class="main">
+      <div class="page-head">
+        <h1 id="pageTitle">Meldingen</h1>
+        <span class="meta" id="pageMeta"></span>
+        <div class="spacer"></div>
+        <div class="stats" id="stats"></div>
+      </div>
+
+      <div class="chips" id="filterChips"></div>
+
+      <div class="toolbar">
+        <span class="label">Sorteer op</span>
+        <div class="sort-group" id="sortGroup">
+          <button data-sort="datum" class="active">Datum</button>
+          <button data-sort="prioriteit">Prioriteit</button>
+          <button data-sort="streefdatum">Streefdatum</button>
+        </div>
+        <div class="spacer" style="flex:1"></div>
+        <span class="label" id="resultCount"></span>
+        <div class="pager">
+          <button class="btn btn-ghost btn-sm" id="prevPage">‹ Vorige</button>
+          <button class="btn btn-ghost btn-sm" id="nextPage">Volgende ›</button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Nummer</th>
+                <th>Melder</th>
+                <th>Korte omschrijving</th>
+                <th class="sortable" data-sort="prioriteit">Prioriteit <span class="arrow">↕</span></th>
+                <th>Status</th>
+                <th>Behandelaar</th>
+                <th class="sortable" data-sort="datum">Aangemeld <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="streefdatum">Streefdatum <span class="arrow">↕</span></th>
+              </tr>
+            </thead>
+            <tbody id="ticketBody"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="emptyState" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <div>Geen meldingen gevonden met deze filters.</div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================== Nieuwe melding ===================== -->
+  <div class="overlay" id="createOverlay">
+    <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="createTitle">
+      <div class="modal-head">
+        <h2 id="createTitle">Nieuwe melding</h2>
+        <div class="spacer"></div>
+        <button class="icon-btn" data-close="createOverlay" aria-label="Sluiten">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="createForm" novalidate>
+        <div class="modal-body">
+          <div class="row-2">
+            <div class="field" data-field="klant_id">
+              <label>Klant <span class="req">*</span></label>
+              <select name="klant_id"></select>
+              <div class="err">Kies een klant.</div>
+            </div>
+            <div class="field" data-field="melder_id">
+              <label>Melder <span class="req">*</span></label>
+              <select name="melder_id" disabled><option value="">Kies eerst een klant…</option></select>
+              <input type="text" name="melder_naam" placeholder="Naam van de melder" style="display:none;margin-top:6px;" />
+              <div class="err">Kies een melder of vul een naam in.</div>
+              <div class="hint" id="melderInfo"></div>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Vestiging</label>
+              <select name="vestiging_id" disabled><option value="">–</option></select>
+            </div>
+            <div class="field">
+              <label>Object</label>
+              <select name="object_id" disabled><option value="">–</option></select>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Soort melding</label>
+              <select name="soort"></select>
+            </div>
+            <div class="field">
+              <label>Binnenkomst</label>
+              <select name="binnenkomst"></select>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field" data-field="categorie">
+              <label>Categorie <span class="req">*</span></label>
+              <select name="categorie"></select>
+              <div class="err">Kies een categorie.</div>
+            </div>
+            <div class="field" data-field="subcategorie">
+              <label>Subcategorie <span class="req">*</span></label>
+              <select name="subcategorie" disabled><option value="">–</option></select>
+              <div class="err">Kies een subcategorie.</div>
+            </div>
+          </div>
+          <div class="field" data-field="korte_omschrijving">
+            <label>Korte omschrijving <span class="req">*</span> <span class="counter" id="kortCounter">0/80</span></label>
+            <input type="text" name="korte_omschrijving" maxlength="80" placeholder="Korte samenvatting van het probleem of verzoek" />
+            <div class="err">Vul een korte omschrijving in (minimaal 3 tekens).</div>
+          </div>
+          <div class="field">
+            <label>Verzoek</label>
+            <textarea name="verzoek" placeholder="Wat meldt de gebruiker? Foutmeldingen, sinds wanneer, wat is al geprobeerd…"></textarea>
+          </div>
+          <div class="row-3">
+            <div class="field">
+              <label>Impact</label>
+              <select name="impact"></select>
+            </div>
+            <div class="field">
+              <label>Urgentie</label>
+              <select name="urgentie"></select>
+            </div>
+            <div class="field">
+              <label>Prioriteit</label>
+              <div class="prio-preview" id="prioPreview"></div>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Behandelaarsgroep</label>
+              <select name="behandelaarsgroep"></select>
+            </div>
+            <div class="field">
+              <label>Behandelaar</label>
+              <select name="behandelaar_id"></select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" data-close="createOverlay">Annuleren</button>
+          <button type="submit" class="btn btn-primary">Melding opslaan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== Melding bekijken ===================== -->
+  <div class="overlay" id="detailOverlay">
+    <div class="modal detail-modal" role="dialog" aria-modal="true">
+      <div class="detail-head">
+        <div class="title-block">
+          <div class="tid-line">
+            <span class="tid" id="dNummer"></span>
+            <span id="dPrioBadge"></span>
+            <span id="dStatusBadge"></span>
+          </div>
+          <h2 id="dOnderwerp"></h2>
+          <div class="created" id="dCreated"></div>
+        </div>
+        <button class="icon-btn" data-close="detailOverlay" aria-label="Sluiten">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="detail-grid">
+        <div class="meta-panel">
+          <h3>Gegevens</h3>
+          <div class="meta-row">
+            <div class="k">Melder</div>
+            <div class="caller-card">
+              <div class="avatar" id="dAvatar"></div>
+              <div class="info">
+                <div class="n" id="dMelder"></div>
+                <div class="e" id="dMelderMail"></div>
+                <div class="e" id="dMelderTel"></div>
+              </div>
+            </div>
+            <div class="subtle" id="dKlant" style="margin-top:6px;"></div>
+          </div>
+          <div class="meta-row">
+            <div class="duo">
+              <div><div class="k">Soort</div><div class="v" id="dSoort"></div></div>
+              <div><div class="k">Binnenkomst</div><div class="v" id="dBinnenkomst"></div></div>
+            </div>
+          </div>
+          <div class="meta-row">
+            <div class="k">Categorie</div>
+            <div class="duo">
+              <select id="dCategorie"></select>
+              <select id="dSubcategorie"></select>
+            </div>
+          </div>
+          <div class="meta-row" id="dObjectRow">
+            <div class="k">Object</div>
+            <div class="v" id="dObject"></div>
+          </div>
+          <div class="meta-row">
+            <div class="duo">
+              <div><div class="k">Impact</div><select id="dImpact"></select></div>
+              <div><div class="k">Urgentie</div><select id="dUrgentie"></select></div>
+            </div>
+          </div>
+          <div class="meta-row">
+            <div class="k">Status</div>
+            <select id="dStatus"></select>
+          </div>
+          <div class="meta-row">
+            <div class="k">Behandelaarsgroep</div>
+            <select id="dGroep"></select>
+          </div>
+          <div class="meta-row">
+            <div class="k">Behandelaar</div>
+            <select id="dBehandelaar"></select>
+          </div>
+          <div class="meta-row" id="dLinkRow" style="display:none;">
+            <div class="k" id="dLinkTitle"></div>
+            <div class="linked-list" id="dLinks"></div>
+          </div>
+        </div>
+
+        <div class="activity-panel">
+          <div class="activity-head">
+            <h3>Verzoek &amp; acties</h3>
+            <div class="spacer"></div>
+            <div class="legend">
+              <span><span class="swatch public"></span>Aan melder</span>
+              <span><span class="swatch melder"></span>Melder</span>
+              <span><span class="swatch internal"></span>Intern</span>
+              <span><span class="swatch system"></span>Systeem</span>
+            </div>
+          </div>
+          <div class="log" id="dLog"></div>
+
+          <div class="composer">
+            <div class="controls">
+              <div class="seg" id="noteTypeSeg">
+                <button type="button" data-type="publiek" class="active public">Antwoord aan melder</button>
+                <button type="button" data-type="intern">Interne notitie</button>
+                <button type="button" data-type="melder">Reactie melder</button>
+                <button type="button" data-type="oplossing">Afmelden met oplossing</button>
+              </div>
+            </div>
+            <textarea id="noteText" placeholder="Schrijf een antwoord aan de melder…"></textarea>
+            <div class="actions">
+              <button class="btn btn-primary btn-sm" id="addNoteBtn">Toevoegen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   Instellingen & status
+   ============================================================ */
+const PAGINA = 50;
+const STATUS_CLASS = {
+  "Aangemeld": "s-aangemeld", "In behandeling": "s-behandeling", "Wacht op gebruiker": "s-wacht",
+  "Wacht op leverancier": "s-wacht", "Afgemeld": "s-afgemeld", "Gesloten": "s-gesloten"
+};
+
+let META = null;
+let state = {
+  status: "Open", prioriteit: "Alle", groep: "Alle", klant_id: "",
+  q: "", sorteer: "datum", richting: "desc", offset: 0, totaal: 0,
+  openNummer: null, noteType: "publiek"
+};
+let klantCache = {};
+
+/* ============================================================
+   Hulpfuncties
+   ============================================================ */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+function esc(str) {
+  return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function initials(name) {
+  return String(name || "?").trim().split(/\s+/).filter(w => /^[A-Za-zÀ-ÿ]/.test(w)).slice(0, 2)
+    .map(w => w[0]).join("").toUpperCase() || "?";
+}
+const AVATAR_COLORS = ["#2563eb", "#7c3aed", "#db2777", "#ea580c", "#0d9488", "#4f46e5", "#ca8a04", "#0891b2"];
+function avatarColor(name) {
+  let h = 0; name = String(name || "");
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  return AVATAR_COLORS[h % AVATAR_COLORS.length];
+}
+function datumTijd(iso) {
+  if (!iso) return "–";
+  const d = new Date(iso);
+  return d.toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" }) + " · " +
+         d.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+}
+function kortDatum(iso) {
+  if (!iso) return "–";
+  const d = new Date(iso);
+  return d.toLocaleDateString("nl-NL", { day: "numeric", month: "short" }) + " " +
+         d.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+}
+function relatief(iso) {
+  const diff = Date.now() - new Date(iso).getTime();
+  const min = Math.round(diff / 60000);
+  if (min < 1) return "zojuist";
+  if (min < 60) return min + " min geleden";
+  const uur = Math.round(min / 60);
+  if (uur < 24) return uur + " uur geleden";
+  const dag = Math.round(uur / 24);
+  if (dag < 7) return dag + (dag === 1 ? " dag" : " dagen") + " geleden";
+  return new Date(iso).toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" });
+}
+function isOpen(status) { return META.open_statussen.includes(status); }
+
+async function api(pad, opties = {}) {
+  const res = await fetch(pad, {
+    headers: { "Content-Type": "application/json" }, ...opties,
+    body: opties.body ? JSON.stringify(opties.body) : undefined
+  });
+  if (!res.ok) {
+    let detail = res.statusText;
+    try { const j = await res.json(); detail = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail); } catch (e) {}
+    throw new Error(detail);
+  }
+  return res.json();
+}
+
+function prioBadge(p) { return `<span class="badge p-${esc(p)}"><span class="dot"></span>${esc(META.prioriteit_label[p] || p)}</span>`; }
+function statusBadge(s) { return `<span class="badge ${STATUS_CLASS[s] || ""}">${esc(s)}</span>`; }
+function fillSelect(sel, opties, huidig, leeg) {
+  sel.innerHTML = (leeg !== undefined ? `<option value="">${esc(leeg)}</option>` : "") +
+    opties.map(o => {
+      const [v, t] = Array.isArray(o) ? o : [o, o];
+      return `<option value="${esc(v)}" ${String(v) === String(huidig ?? "") ? "selected" : ""}>${esc(t)}</option>`;
+    }).join("");
+}
+function ingelogd() { return $("#whoami").selectedOptions[0]?.textContent || "Servicedesk"; }
+function ingelogdId() { return Number($("#whoami").value) || null; }
+
+function toast(msg) {
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.innerHTML = `<span class="ico">✓</span>${esc(msg)}`;
+  $("#toastWrap").appendChild(el);
+  setTimeout(() => el.remove(), 2800);
+}
+
+async function klant(id) {
+  if (!id) return null;
+  if (!klantCache[id]) klantCache[id] = await api(`/api/klanten/${id}`);
+  return klantCache[id];
+}
+
+/* ============================================================
+   Lijst
+   ============================================================ */
+async function laadLijst() {
+  const p = new URLSearchParams({
+    status: state.status, prioriteit: state.prioriteit, groep: state.groep, q: state.q,
+    sorteer: state.sorteer, richting: state.richting, limit: PAGINA, offset: state.offset
+  });
+  if (state.klant_id) p.set("klant_id", state.klant_id);
+  const data = await api("/api/meldingen?" + p);
+  state.totaal = data.totaal;
+  renderZijbalk(data.tellers);
+  renderTabel(data.meldingen);
+  renderChips();
+  laadStats();
+}
+
+function renderZijbalk(tellers) {
+  const open = META.open_statussen.reduce((s, st) => s + (tellers.status[st] || 0), 0);
+  const alle = Object.values(tellers.status).reduce((a, b) => a + b, 0);
+  const items = [["Open", open], ...META.statussen.map(s => [s, tellers.status[s] || 0]), ["Alle", alle]];
+  $("#statusNav").innerHTML = items.map(([s, n]) => `
+    <button class="nav-item ${state.status === s ? "active" : ""}" data-status="${esc(s)}">
+      ${esc(s === "Open" ? "Alle open meldingen" : s === "Alle" ? "Alle meldingen" : s)}<span class="count">${n}</span>
+    </button>`).join("");
+  const pItems = [["Alle", "Alle prioriteiten"], ...META.prioriteiten.map(p => [p, META.prioriteit_label[p]])];
+  $("#priorityNav").innerHTML = pItems.map(([p, label]) => `
+    <button class="nav-item ${state.prioriteit === p ? "active" : ""}" data-prio="${esc(p)}">
+      ${esc(label)}${p !== "Alle" ? `<span class="count">${tellers.prioriteit_open[p] || 0}</span>` : ""}
+    </button>`).join("");
+}
+
+function renderTabel(meldingen) {
+  const nu = new Date();
+  $("#ticketBody").innerHTML = meldingen.map(m => {
+    const laat = isOpen(m.status) && m.streefdatum && new Date(m.streefdatum) < nu;
+    return `
+    <tr data-nummer="${esc(m.nummer)}">
+      <td><span class="tid">${esc(m.nummer)}</span></td>
+      <td><div class="caller-cell"><span class="name">${esc(m.melder || "–")}</span><span class="email">${esc(m.klant || "")}</span></div></td>
+      <td class="subject-cell"><div class="subj" title="${esc(m.korte_omschrijving)}">${esc(m.korte_omschrijving)}</div>
+          <div class="subtle">${esc(m.categorie || "")}${m.subcategorie ? " › " + esc(m.subcategorie) : ""}</div></td>
+      <td>${prioBadge(m.prioriteit)}</td>
+      <td>${statusBadge(m.status)}</td>
+      <td>${m.behandelaar
+            ? `<div class="assignee"><span class="avatar" style="background:${avatarColor(m.behandelaar)}">${esc(initials(m.behandelaar))}</span><div><div>${esc(m.behandelaar)}</div><div class="subtle">${esc(m.behandelaarsgroep || "")}</div></div></div>`
+            : `<div class="assignee unassigned">${esc(m.behandelaarsgroep || "Niet toegewezen")}</div>`}</td>
+      <td class="date-cell" title="${esc(datumTijd(m.aangemeld_op))}">${esc(relatief(m.aangemeld_op))}</td>
+      <td class="date-cell ${laat ? "late" : ""}">${isOpen(m.status) ? esc(kortDatum(m.streefdatum)) : "–"}</td>
+    </tr>`;
+  }).join("");
+  $("#emptyState").style.display = meldingen.length ? "none" : "block";
+  const van = state.totaal ? state.offset + 1 : 0;
+  const tot = Math.min(state.offset + PAGINA, state.totaal);
+  $("#resultCount").textContent = `${van}–${tot} van ${state.totaal}`;
+  $("#prevPage").disabled = state.offset === 0;
+  $("#nextPage").disabled = tot >= state.totaal;
+  $("#pageTitle").textContent = state.status === "Open" ? "Open meldingen" : state.status === "Alle" ? "Alle meldingen" : state.status;
+  $$("#sortGroup button").forEach(b => b.classList.toggle("active", b.dataset.sort === state.sorteer));
+  $$("thead th.sortable").forEach(th => {
+    const actief = th.dataset.sort === state.sorteer;
+    th.classList.toggle("sorted", actief);
+    th.querySelector(".arrow").textContent = actief ? (state.richting === "desc" ? "↓" : "↑") : "↕";
+  });
+}
+
+function renderChips() {
+  const chips = [];
+  if (state.prioriteit !== "Alle") chips.push(["prioriteit", "Prioriteit", META.prioriteit_label[state.prioriteit]]);
+  if (state.groep !== "Alle") chips.push(["groep", "Groep", state.groep]);
+  if (state.klant_id) chips.push(["klant_id", "Klant", (META.klanten.find(k => String(k.id) === String(state.klant_id)) || {}).naam]);
+  if (state.q) chips.push(["q", "Zoekterm", `"${state.q}"`]);
+  $("#filterChips").innerHTML = chips.length ? `<span class="lbl">Gefilterd op:</span>` +
+    chips.map(([key, k, v]) => `<span class="chip"><span class="k">${esc(k)}:</span>${esc(v)}<button data-wis="${key}" title="Filter weghalen" aria-label="Filter ${esc(k)} weghalen">✕</button></span>`).join("") +
+    (chips.length > 1 ? `<button class="wis" data-wis="alles">Alle filters wissen</button>` : "") : "";
+}
+
+function wisFilter(key) {
+  const reset = { prioriteit: () => state.prioriteit = "Alle", groep: () => { state.groep = "Alle"; $("#groupFilter").value = "Alle"; },
+                  klant_id: () => { state.klant_id = ""; $("#klantFilter").value = ""; },
+                  q: () => { state.q = ""; $("#searchInput").value = ""; } };
+  if (key === "alles") Object.values(reset).forEach(f => f()); else reset[key]?.();
+  state.offset = 0;
+  laadLijst();
+}
+
+async function laadStats() {
+  const s = await api("/api/statistiek");
+  $("#stats").innerHTML = `
+    <span class="stat"><b>${s.open}</b>open</span>
+    <span class="stat"><b>${s.vandaag}</b>vandaag aangemeld</span>
+    <span class="stat ${s.over_streeftijd ? "warn" : ""}"><b>${s.over_streeftijd}</b>over streeftijd</span>`;
+}
+
+/* ============================================================
+   Detail
+   ============================================================ */
+async function openDetail(nummer) {
+  state.openNummer = nummer;
+  const m = await api(`/api/meldingen/${encodeURIComponent(nummer)}`);
+  renderDetail(m);
+  openOverlay("detailOverlay");
+}
+
+function renderDetail(m) {
+  $("#dNummer").textContent = m.nummer;
+  $("#dPrioBadge").innerHTML = prioBadge(m.prioriteit);
+  $("#dStatusBadge").innerHTML = statusBadge(m.status);
+  $("#dOnderwerp").textContent = m.korte_omschrijving;
+  $("#dCreated").textContent = `Aangemeld ${datumTijd(m.aangemeld_op)} · Streefdatum ${datumTijd(m.streefdatum)}` +
+    (m.afgemeld_op ? ` · Afgemeld ${datumTijd(m.afgemeld_op)}` : "");
+
+  const naam = m.melder || "Onbekend";
+  $("#dAvatar").textContent = initials(naam);
+  $("#dAvatar").style.background = avatarColor(naam);
+  $("#dMelder").textContent = naam;
+  $("#dMelderMail").textContent = m.melder_email || "";
+  $("#dMelderTel").textContent = m.melder_telefoon || "";
+  $("#dKlant").textContent = [m.klant, m.vestiging, m.melder_afdeling].filter(Boolean).join(" · ");
+  $("#dSoort").textContent = m.soort;
+  $("#dBinnenkomst").textContent = m.binnenkomst;
+
+  fillSelect($("#dCategorie"), Object.keys(META.categorieen), m.categorie);
+  fillSelect($("#dSubcategorie"), META.categorieen[m.categorie] || [], m.subcategorie, "–");
+  $("#dObjectRow").style.display = m.object_code ? "" : "none";
+  $("#dObject").textContent = m.object_code ? `${m.object_code} · ${m.object_omschrijving || ""}` : "";
+  fillSelect($("#dImpact"), META.impacts, m.impact);
+  fillSelect($("#dUrgentie"), META.urgenties, m.urgentie);
+  fillSelect($("#dStatus"), META.statussen, m.status);
+  fillSelect($("#dGroep"), META.groepen, m.behandelaarsgroep);
+  const inGroep = META.behandelaars.filter(b => b.groep === m.behandelaarsgroep);
+  fillSelect($("#dBehandelaar"), inGroep.map(b => [b.id, b.naam]), m.behandelaar_id, "– Niemand –");
+
+  // Storing-koppelingen
+  if (m.hoofdmelding_nummer) {
+    $("#dLinkRow").style.display = "";
+    $("#dLinkTitle").textContent = "Gekoppeld aan hoofdmelding";
+    $("#dLinks").innerHTML = `<a class="link" data-open="${esc(m.hoofdmelding_nummer)}">${esc(m.hoofdmelding_nummer)}</a>`;
+  } else if (m.gekoppeld && m.gekoppeld.length) {
+    $("#dLinkRow").style.display = "";
+    $("#dLinkTitle").textContent = `Gekoppelde meldingen (${m.gekoppeld.length})`;
+    $("#dLinks").innerHTML = m.gekoppeld.map(g =>
+      `<div><a class="link" data-open="${esc(g.nummer)}">${esc(g.nummer)}</a> <span class="subtle">${esc(g.korte_omschrijving)}</span></div>`).join("");
+  } else {
+    $("#dLinkRow").style.display = "none";
+  }
+
+  const verzoek = `<div class="verzoek-box"><div class="k">Verzoek</div><div class="t">${esc(m.verzoek || "(geen omschrijving)")}</div></div>`;
+  const oplossing = m.oplossing ? `<div class="oplossing-box"><div class="k">Oplossing</div><div class="t">${esc(m.oplossing)}</div></div>` : "";
+  const labels = { publiek: "Aan melder", intern: "Intern", systeem: "Systeem", melder: "Melder" };
+  const cls = { publiek: "public", intern: "internal", systeem: "system", melder: "melder" };
+  $("#dLog").innerHTML = verzoek + oplossing + m.acties.map(a => `
+    <div class="entry ${cls[a.soort]}">
+      <span class="avatar" style="background:${a.soort === "systeem" ? "#94a3b8" : avatarColor(a.auteur)}">${a.soort === "systeem" ? "⚙" : esc(initials(a.auteur))}</span>
+      <div class="body">
+        <div class="head"><span class="author">${esc(a.auteur)}</span><span class="tag ${cls[a.soort]}">${labels[a.soort]}</span><span class="time">${esc(datumTijd(a.tijdstip))}</span></div>
+        <div class="bubble">${esc(a.tekst)}</div>
+      </div>
+    </div>`).join("");
+  const log = $("#dLog");
+  log.scrollTop = log.scrollHeight;
+}
+
+async function wijzig(velden) {
+  try {
+    const m = await api(`/api/meldingen/${encodeURIComponent(state.openNummer)}`, {
+      method: "PATCH", body: { ...velden, door: ingelogd() }
+    });
+    renderDetail(m);
+    laadLijst();
+    toast("Melding bijgewerkt");
+  } catch (e) { toast("Fout: " + e.message); }
+}
+
+function setNoteType(type) {
+  state.noteType = type;
+  const kleur = { publiek: "public", intern: "internal", melder: "melder", oplossing: "oplossing" };
+  $$("#noteTypeSeg button").forEach(b => {
+    b.className = b.dataset.type === type ? "active " + kleur[type] : "";
+  });
+  $("#noteText").placeholder = {
+    publiek: "Schrijf een antwoord aan de melder…",
+    intern: "Interne notitie (niet zichtbaar voor de melder)…",
+    melder: "Reactie van de melder (bijv. uit een mail of telefoongesprek)…",
+    oplossing: "Beschrijf de oplossing. De melding wordt daarna afgemeld."
+  }[type];
+  $("#addNoteBtn").textContent = type === "oplossing" ? "Afmelden" : "Toevoegen";
+}
+
+async function voegActieToe() {
+  const tekst = $("#noteText").value.trim();
+  if (!tekst) { $("#noteText").focus(); return; }
+  try {
+    if (state.noteType === "oplossing") {
+      await wijzig({ status: "Afgemeld", oplossing: tekst });
+    } else {
+      const auteur = state.noteType === "melder" ? ($("#dMelder").textContent || "Melder") : ingelogd();
+      const m = await api(`/api/meldingen/${encodeURIComponent(state.openNummer)}/acties`, {
+        method: "POST", body: { soort: state.noteType, auteur, tekst }
+      });
+      renderDetail(m);
+      laadLijst();
+      toast("Actie toegevoegd");
+    }
+    $("#noteText").value = "";
+  } catch (e) { toast("Fout: " + e.message); }
+}
+
+/* ============================================================
+   Nieuwe melding
+   ============================================================ */
+function formVeld(naam) { return $("#createForm").elements[naam]; }
+
+function openNieuw() {
+  const f = $("#createForm");
+  f.reset();
+  $$(".field.invalid", f).forEach(el => el.classList.remove("invalid"));
+  fillSelect(formVeld("klant_id"), META.klanten.map(k => [k.id, k.naam]), "", "Kies een klant…");
+  fillSelect(formVeld("melder_id"), [], "", "Kies eerst een klant…");
+  formVeld("melder_id").disabled = true;
+  formVeld("melder_naam").style.display = "none";
+  fillSelect(formVeld("vestiging_id"), [], "", "–"); formVeld("vestiging_id").disabled = true;
+  fillSelect(formVeld("object_id"), [], "", "–"); formVeld("object_id").disabled = true;
+  fillSelect(formVeld("soort"), META.soorten, "Incident");
+  fillSelect(formVeld("binnenkomst"), META.binnenkomst, "Telefoon");
+  fillSelect(formVeld("categorie"), Object.keys(META.categorieen), "", "Kies…");
+  fillSelect(formVeld("subcategorie"), [], "", "–"); formVeld("subcategorie").disabled = true;
+  fillSelect(formVeld("impact"), META.impacts, "Persoon");
+  fillSelect(formVeld("urgentie"), META.urgenties, "Normaal");
+  fillSelect(formVeld("behandelaarsgroep"), META.groepen, "1e lijn Servicedesk");
+  vulBehandelaars();
+  $("#melderInfo").textContent = "";
+  $("#kortCounter").textContent = "0/80";
+  updatePrio();
+  openOverlay("createOverlay");
+  setTimeout(() => formVeld("klant_id").focus(), 50);
+}
+
+function vulBehandelaars() {
+  const groep = formVeld("behandelaarsgroep").value;
+  const lijst = META.behandelaars.filter(b => b.groep === groep);
+  const ik = lijst.find(b => b.id === ingelogdId());
+  fillSelect(formVeld("behandelaar_id"), lijst.map(b => [b.id, b.naam]), ik ? ik.id : "", "– Niemand –");
+}
+
+async function updatePrio() {
+  const r = await api(`/api/prioriteit?impact=${encodeURIComponent(formVeld("impact").value)}&urgentie=${encodeURIComponent(formVeld("urgentie").value)}`);
+  $("#prioPreview").innerHTML = prioBadge(r.prioriteit);
+}
+
+async function onKlantGekozen() {
+  const id = formVeld("klant_id").value;
+  const melderSel = formVeld("melder_id");
+  if (!id) {
+    fillSelect(melderSel, [], "", "Kies eerst een klant…"); melderSel.disabled = true; return;
+  }
+  const k = await klant(id);
+  fillSelect(melderSel, [...k.personen.map(p => [p.id, `${p.naam} (${p.afdeling})`]), ["nieuw", "+ Onbekende / nieuwe melder…"]], "", "Kies een melder…");
+  melderSel.disabled = false;
+  fillSelect(formVeld("vestiging_id"), k.vestigingen.map(v => [v.id, `${v.naam} (${v.plaats})`]), "", "–");
+  formVeld("vestiging_id").disabled = false;
+  fillSelect(formVeld("object_id"), k.objecten.map(o => [o.id, `${o.code} · ${o.omschrijving}`]), "", "– Geen –");
+  formVeld("object_id").disabled = false;
+}
+
+async function onMelderGekozen() {
+  const v = formVeld("melder_id").value;
+  formVeld("melder_naam").style.display = v === "nieuw" ? "" : "none";
+  $("#melderInfo").textContent = "";
+  if (!v || v === "nieuw") return;
+  const k = await klant(formVeld("klant_id").value);
+  const p = k.personen.find(x => String(x.id) === v);
+  if (p) {
+    formVeld("vestiging_id").value = p.vestiging_id || "";
+    $("#melderInfo").textContent = [p.email, p.telefoon, p.functie].filter(Boolean).join(" · ");
+    // Objecten van deze vestiging bovenaan zetten
+    const objs = [...k.objecten].sort((a, b) => (b.vestiging_id === p.vestiging_id) - (a.vestiging_id === p.vestiging_id));
+    fillSelect(formVeld("object_id"), objs.map(o => [o.id, `${o.code} · ${o.omschrijving}`]), "", "– Geen –");
+  }
+}
+
+function valideer() {
+  const f = $("#createForm");
+  let ok = true;
+  const zet = (veld, goed) => { f.querySelector(`[data-field="${veld}"]`).classList.toggle("invalid", !goed); if (!goed) ok = false; };
+  zet("klant_id", !!formVeld("klant_id").value);
+  const m = formVeld("melder_id").value;
+  zet("melder_id", (m && m !== "nieuw") || (m === "nieuw" && formVeld("melder_naam").value.trim().length > 1));
+  zet("categorie", !!formVeld("categorie").value);
+  zet("subcategorie", !!formVeld("subcategorie").value);
+  zet("korte_omschrijving", formVeld("korte_omschrijving").value.trim().length >= 3);
+  return ok;
+}
+
+async function opslaan(e) {
+  e.preventDefault();
+  if (!valideer()) return;
+  const num = v => v ? Number(v) : null;
+  const melder = formVeld("melder_id").value;
+  const body = {
+    klant_id: num(formVeld("klant_id").value),
+    vestiging_id: num(formVeld("vestiging_id").value),
+    melder_id: melder && melder !== "nieuw" ? Number(melder) : null,
+    melder_naam: melder === "nieuw" ? formVeld("melder_naam").value.trim() : null,
+    soort: formVeld("soort").value,
+    binnenkomst: formVeld("binnenkomst").value,
+    categorie: formVeld("categorie").value,
+    subcategorie: formVeld("subcategorie").value,
+    korte_omschrijving: formVeld("korte_omschrijving").value.trim(),
+    verzoek: formVeld("verzoek").value.trim(),
+    impact: formVeld("impact").value,
+    urgentie: formVeld("urgentie").value,
+    behandelaarsgroep: formVeld("behandelaarsgroep").value,
+    behandelaar_id: num(formVeld("behandelaar_id").value),
+    object_id: num(formVeld("object_id").value),
+    aangemaakt_door: ingelogd()
+  };
+  try {
+    const m = await api("/api/meldingen", { method: "POST", body });
+    closeOverlay("createOverlay");
+    toast(`Melding ${m.nummer} aangemaakt`);
+    await laadLijst();
+    openDetail(m.nummer);
+  } catch (err) { toast("Fout: " + err.message); }
+}
+
+/* ============================================================
+   Overlays
+   ============================================================ */
+function openOverlay(id) { $("#" + id).classList.add("open"); document.body.style.overflow = "hidden"; }
+function closeOverlay(id) {
+  $("#" + id).classList.remove("open");
+  if (!$$(".overlay.open").length) document.body.style.overflow = "";
+  if (id === "detailOverlay") state.openNummer = null;
+}
+
+/* ============================================================
+   Start
+   ============================================================ */
+async function init() {
+  META = await api("/api/meta");
+
+  fillSelect($("#whoami"), META.behandelaars.filter(b => b.groep === "1e lijn Servicedesk").concat(
+    META.behandelaars.filter(b => b.groep !== "1e lijn Servicedesk")).map(b => [b.id, b.naam]));
+  try { const w = localStorage.getItem("servicedesk.ingelogd"); if (w) $("#whoami").value = w; } catch (e) {}
+  $("#whoami").addEventListener("change", () => { try { localStorage.setItem("servicedesk.ingelogd", $("#whoami").value); } catch (e) {} });
+
+  fillSelect($("#groupFilter"), [["Alle", "Alle groepen"], ...META.groepen], "Alle");
+  fillSelect($("#klantFilter"), META.klanten.map(k => [k.id, k.naam]), "", "Alle klanten");
+
+  // Zijbalk
+  $("#toggleSidebar").addEventListener("click", () => $("#sidebar").classList.toggle("collapsed"));
+  $("#statusNav").addEventListener("click", e => {
+    const b = e.target.closest("[data-status]"); if (!b) return;
+    state.status = b.dataset.status; state.offset = 0; laadLijst();
+  });
+  $("#priorityNav").addEventListener("click", e => {
+    const b = e.target.closest("[data-prio]"); if (!b) return;
+    state.prioriteit = b.dataset.prio; state.offset = 0; laadLijst();
+  });
+  $("#groupFilter").addEventListener("change", e => { state.groep = e.target.value; state.offset = 0; laadLijst(); });
+  $("#klantFilter").addEventListener("change", e => { state.klant_id = e.target.value; state.offset = 0; laadLijst(); });
+  $("#filterChips").addEventListener("click", e => { const b = e.target.closest("[data-wis]"); if (b) wisFilter(b.dataset.wis); });
+
+  // Zoeken (met kleine vertraging)
+  let timer;
+  $("#searchInput").addEventListener("input", e => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { state.q = e.target.value.trim(); state.offset = 0; laadLijst(); }, 250);
+  });
+
+  // Sorteren & bladeren
+  const sorteer = s => {
+    if (state.sorteer === s) state.richting = state.richting === "desc" ? "asc" : "desc";
+    else { state.sorteer = s; state.richting = s === "streefdatum" ? "asc" : "desc"; }
+    state.offset = 0; laadLijst();
+  };
+  $("#sortGroup").addEventListener("click", e => { const b = e.target.closest("[data-sort]"); if (b) sorteer(b.dataset.sort); });
+  $$("thead th.sortable").forEach(th => th.addEventListener("click", () => sorteer(th.dataset.sort)));
+  $("#prevPage").addEventListener("click", () => { state.offset = Math.max(0, state.offset - PAGINA); laadLijst(); });
+  $("#nextPage").addEventListener("click", () => { state.offset += PAGINA; laadLijst(); });
+
+  $("#ticketBody").addEventListener("click", e => { const tr = e.target.closest("tr[data-nummer]"); if (tr) openDetail(tr.dataset.nummer); });
+
+  // Detail
+  $("#dCategorie").addEventListener("change", e => {
+    fillSelect($("#dSubcategorie"), META.categorieen[e.target.value] || [], "", "–");
+    wijzig({ categorie: e.target.value, subcategorie: null });
+  });
+  $("#dSubcategorie").addEventListener("change", e => wijzig({ subcategorie: e.target.value }));
+  $("#dImpact").addEventListener("change", e => wijzig({ impact: e.target.value }));
+  $("#dUrgentie").addEventListener("change", e => wijzig({ urgentie: e.target.value }));
+  $("#dStatus").addEventListener("change", e => wijzig({ status: e.target.value }));
+  $("#dGroep").addEventListener("change", e => wijzig({ behandelaarsgroep: e.target.value, behandelaar_id: null }));
+  $("#dBehandelaar").addEventListener("change", e => wijzig({ behandelaar_id: e.target.value ? Number(e.target.value) : null }));
+  $("#dLinks").addEventListener("click", e => { const a = e.target.closest("[data-open]"); if (a) openDetail(a.dataset.open); });
+  $("#noteTypeSeg").addEventListener("click", e => { const b = e.target.closest("[data-type]"); if (b) setNoteType(b.dataset.type); });
+  $("#addNoteBtn").addEventListener("click", voegActieToe);
+  $("#noteText").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) voegActieToe(); });
+
+  // Nieuwe melding
+  $("#newTicketBtn").addEventListener("click", openNieuw);
+  formVeld("klant_id").addEventListener("change", onKlantGekozen);
+  formVeld("melder_id").addEventListener("change", onMelderGekozen);
+  formVeld("categorie").addEventListener("change", e => {
+    const subs = META.categorieen[e.target.value] || [];
+    fillSelect(formVeld("subcategorie"), subs, "", subs.length ? "Kies…" : "–");
+    formVeld("subcategorie").disabled = !subs.length;
+  });
+  formVeld("impact").addEventListener("change", updatePrio);
+  formVeld("urgentie").addEventListener("change", updatePrio);
+  formVeld("behandelaarsgroep").addEventListener("change", vulBehandelaars);
+  formVeld("korte_omschrijving").addEventListener("input", e => { $("#kortCounter").textContent = `${e.target.value.length}/80`; });
+  $("#createForm").addEventListener("submit", opslaan);
+
+  // Sluiten
+  $$("[data-close]").forEach(b => b.addEventListener("click", () => closeOverlay(b.dataset.close)));
+  $$(".overlay").forEach(o => o.addEventListener("mousedown", e => { if (e.target === o) closeOverlay(o.id); }));
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") { const open = $$(".overlay.open").pop(); if (open) closeOverlay(open.id); }
+    if (e.key === "n" && !e.ctrlKey && !e.metaKey && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)
+        && !$$(".overlay.open").length) { e.preventDefault(); openNieuw(); }
+  });
+
+  await laadLijst();
+}
+
+init().catch(e => {
+  document.querySelector(".main").innerHTML =
+    `<div class="empty"><b>Kan geen verbinding maken met de server.</b><br>Start de server met <code>start.bat</code> en open <code>http://127.0.0.1:8000</code>.<br><span class="subtle">${esc(e.message)}</span></div>`;
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+*.pyc
+app/servicedesk.db
+app/servicedesk.db-journal
