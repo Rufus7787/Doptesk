@@ -3,17 +3,20 @@
 Starten:  uvicorn server:app --reload   (vanuit de map app/)
 Daarna:   http://127.0.0.1:8000
 """
+import json
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 import ai
+import chat
 import db
+import zoeken
 
 HIER = Path(__file__).resolve().parent
 app = FastAPI(title="Servicedesk demo")
@@ -380,6 +383,8 @@ def ai_status():
     return {
         "embeddings": ai.is_bereikbaar(),
         "embed_url": ai.EMBED_URL,
+        "taalmodel": zoeken.is_bereikbaar(),
+        "llm_url": zoeken.LLM_URL,
         "geindexeerd": ai.aantal_geindexeerd(conn),
         "totaal": conn.execute("SELECT COUNT(*) FROM meldingen").fetchone()[0],
     }
@@ -414,6 +419,137 @@ def vergelijkbare_meldingen(nummer: str, aantal: int = Query(5, ge=1, le=20)):
             "score": round(score, 3),
         })
     return {"meldingen": uit, "geindexeerd": ai.aantal_geindexeerd(conn)}
+
+
+# ------------------------------------------------------------------
+# AI: zoeken in gewone taal (taalmodel + embeddings, zie zoeken.py)
+# ------------------------------------------------------------------
+@app.get("/api/ai/zoek")
+def ai_zoek(vraag: str = Query(..., min_length=2, max_length=300), filters: Optional[str] = None):
+    """Zoek in gewone taal. Met `filters` (JSON) slaan we het taalmodel over:
+    dat gebruikt de frontend als je een filter weghaalt."""
+    waarschuwing = None
+    if filters:
+        try:
+            filters = zoeken._schoon(json.loads(filters))
+        except (ValueError, AttributeError):
+            raise HTTPException(422, "Ongeldige filters")
+    else:
+        try:
+            filters = zoeken.begrijp_vraag(conn, vraag)
+        except zoeken.TaalmodelFout as e:
+            # Zonder taalmodel: geen filters, alleen zoeken op betekenis met de hele vraag.
+            filters = zoeken._schoon({"onderwerp": vraag})
+            waarschuwing = f"{e}. Alleen gezocht op betekenis, zonder filters."
+    try:
+        resultaten, na_filters = zoeken.zoek(conn, filters)
+        tip = zoeken.suggestie(conn, filters) if not resultaten else None
+    except ai.EmbeddingFout as e:
+        raise HTTPException(503, str(e))
+
+    totaal = len(resultaten)
+    resultaten = resultaten[:200]
+    scores = dict(resultaten)
+    rijen = {}
+    if scores:
+        plekken = ",".join("?" * len(scores))
+        rijen = {r["id"]: dict(r) for r in conn.execute(MELDING_SELECT + f" WHERE m.id IN ({plekken})", list(scores))}
+    meldingen = []
+    for mid, score in resultaten:
+        r = rijen[mid]
+        r["score"] = round(score, 3) if score is not None else None
+        meldingen.append(r)
+    return {"vraag": vraag, "filters": filters, "waarschuwing": waarschuwing,
+            "meldingen": meldingen, "totaal": totaal, "na_filters": na_filters, "suggestie": tip}
+
+
+# ------------------------------------------------------------------
+# AI: chat "Vraag het Doptesk" (zoeken + antwoord schrijven, zie chat.py)
+# ------------------------------------------------------------------
+class ChatBericht(BaseModel):
+    rol: str = Field(..., pattern="^(gebruiker|assistent)$")
+    tekst: str = Field(..., max_length=6000)
+
+
+class ChatVraag(BaseModel):
+    vraag: str = Field(..., min_length=2, max_length=500)
+    geschiedenis: list[ChatBericht] = []
+    melding: Optional[str] = None   # nummer van de melding waar de chat over gaat
+
+
+def _beschrijf_filters(f: dict) -> str:
+    delen = []
+    if f.get("onderwerp"):
+        delen.append(f"onderwerp '{f['onderwerp']}'")
+    if f.get("klant"):
+        delen.append(f"klant {f['klant']}")
+    if f.get("van") or f.get("tot"):
+        delen.append(f"periode {f.get('van') or '...'} t/m {f.get('tot') or '...'}")
+    if (f.get("status") or "alle") != "alle":
+        delen.append(f"status {f['status']}")
+    for k in ("behandelaarsgroep", "behandelaar", "prioriteit"):
+        if f.get(k):
+            delen.append(f"{k} {f[k]}")
+    return ", ".join(delen) or "geen filters"
+
+
+@app.post("/api/ai/chat")
+def ai_chat(v: ChatVraag):
+    """Antwoord als een stroom JSON-regels: eerst de bronnen, dan de tekst stukje voor stukje."""
+    huidige = haal_melding(v.melding) if v.melding else None
+    if huidige:
+        # Chat over één melding: de bronnen zijn de meldingen die er het meest op lijken
+        # (net als het paneel "vergelijkbare meldingen"). Het taalmodel hoeft dan niet te zoeken.
+        filters = zoeken._schoon({"onderwerp": f"vergelijkbaar met {huidige['nummer']}"})
+        tip = None
+        try:
+            ai.indexeer_een(conn, huidige["id"])
+            resultaten = ai.vergelijkbaar(conn, huidige["id"], chat.MAX_BRONNEN)
+        except ai.EmbeddingFout as e:
+            raise HTTPException(503, f"{e}. Start eerst start-embedding.bat.")
+    else:
+        eerder = [b.tekst for b in v.geschiedenis if b.rol == "gebruiker"]
+        try:
+            filters = zoeken.begrijp_vraag(conn, v.vraag, eerder=eerder)
+        except zoeken.TaalmodelFout as e:
+            raise HTTPException(503, f"{e}. Start eerst start-llm.bat.")
+        try:
+            resultaten, _ = zoeken.zoek(conn, filters)
+            tip = zoeken.suggestie(conn, filters) if not resultaten else None
+        except ai.EmbeddingFout as e:
+            raise HTTPException(503, f"{e}. Start eerst start-embedding.bat.")
+
+    bron_ids = [mid for mid, _ in resultaten[:chat.MAX_BRONNEN]]
+    context = {
+        "zonder_onderwerp": not filters.get("onderwerp"),
+        "meer": len(resultaten) if len(resultaten) > len(bron_ids) else 0,
+        "gezocht": _beschrijf_filters(filters),
+        "suggestie": tip["zonder"] if tip else None,
+    }
+    berichten = chat.bouw_berichten(conn, v.vraag, [b.model_dump() for b in v.geschiedenis], bron_ids, context,
+                                    huidige["id"] if huidige else None)
+
+    scores = dict(resultaten)
+    bronnen = []
+    for mid in bron_ids:
+        r = conn.execute("""SELECT m.nummer, m.korte_omschrijving, m.status, m.aangemeld_op, k.naam AS klant
+                            FROM meldingen m LEFT JOIN klanten k ON k.id = m.klant_id WHERE m.id = ?""",
+                         (mid,)).fetchone()
+        bronnen.append({**dict(r), "score": round(scores[mid], 3) if scores[mid] is not None else None})
+
+    def regel(obj) -> str:
+        return json.dumps(obj, ensure_ascii=False) + "\n"
+
+    def stroom():
+        yield regel({"type": "bronnen", "filters": filters, "bronnen": bronnen, "totaal": len(resultaten)})
+        try:
+            for stukje in chat.stream_antwoord(berichten):
+                yield regel({"type": "tekst", "tekst": stukje})
+        except zoeken.TaalmodelFout as e:
+            yield regel({"type": "fout", "fout": str(e)})
+        yield regel({"type": "klaar"})
+
+    return StreamingResponse(stroom(), media_type="application/x-ndjson")
 
 
 # ------------------------------------------------------------------

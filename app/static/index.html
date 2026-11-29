@@ -744,6 +744,91 @@
   @media (max-width: 860px) {
     .detail-modal.met-ai .detail-grid { grid-template-columns: 1fr; }
   }
+  /* ===== AI: zoeken in gewone taal ===== */
+  .search-wrap { transition: width .2s; }
+  .search-wrap input { padding-right: 62px; }
+  .search-wrap .ai-toggle { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); border: 1px solid var(--border);
+    background: #fff; color: var(--text-muted); border-radius: 6px; font-size: 12px; font-weight: 700; padding: 3px 8px; cursor: pointer; }
+  .search-wrap .ai-toggle:hover { border-color: #c4b5fd; color: #6d28d9; }
+  .search-wrap.ai { width: 480px; }
+  .search-wrap.ai input { border-color: #c4b5fd; background: #fbfaff; }
+  .search-wrap.ai input:focus { border-color: #7c3aed; box-shadow: 0 0 0 3px #ede9fe; }
+  .search-wrap.ai .ai-toggle { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+  .ai-begrip { background: #fbfaff; border: 1px solid #e9e5fb; border-radius: 10px; padding: 10px 14px; margin: -6px 0 14px; }
+  .ai-begrip .rij { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .ai-begrip .lbl { font-size: 12px; font-weight: 700; color: #6d28d9; }
+  .ai-begrip .chip { background: #f5f3ff; border-color: #ddd6fe; color: #4c1d95; padding: 4px 6px 4px 11px; }
+  .ai-begrip .chip.hoofd { padding-right: 11px; }
+  .ai-begrip .chip.hoofd { background: #ede9fe; }
+  .ai-begrip .uitleg { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }
+  .ai-begrip .waarschuwing { font-size: 12.5px; color: #a16207; margin-top: 6px; }
+  .ai-begrip .chip button:hover { background: #ddd6fe; }
+  .ai-begrip .tip { font-size: 13px; color: #4c1d95; margin-top: 8px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .ai-begrip .tip button { border: 1px solid #7c3aed; background: #7c3aed; color: #fff; border-radius: 6px; font-size: 12px; font-weight: 600; padding: 4px 10px; }
+  .ai-begrip .tip button:hover { background: #6d28d9; }
+  .ai-begrip .wis { margin-left: auto; border: 1px solid #ddd6fe; background: #fff; color: #6d28d9; border-radius: 6px; font-size: 12px; font-weight: 600; padding: 3px 10px; }
+  .ai-begrip .wis:hover { background: #f5f3ff; }
+  .ai-score { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; color: #6d28d9; background: #f5f3ff; border-radius: 999px; padding: 1px 7px; vertical-align: 1px; }
+  .ai-denkt td { padding: 28px; text-align: center; color: #6d28d9; font-weight: 600; }
+  .ai-denkt .ai-laden { color: #6d28d9; font-size: 14px; }
+  body.ai-modus .sort-group, body.ai-modus .sort-label, body.ai-modus .pager { display: none; }
+  body.ai-modus .sidebar .nav-item.active { background: transparent; color: inherit; font-weight: inherit; }
+  body.ai-modus .sidebar .nav-item.active .count { background: var(--border); color: var(--text-muted); }
+  /* ===== AI: chat "Vraag het Doptesk" ===== */
+  .btn-chat { background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; }
+  .btn-chat:hover { background: #ede9fe; }
+  .btn-chat.actief { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+  .chat-panel { position: fixed; top: 56px; right: 0; bottom: 0; width: 440px; max-width: 100vw; z-index: 60;
+    background: #fff; border-left: 1px solid var(--border); box-shadow: -8px 0 24px rgba(15,23,42,.08);
+    display: flex; flex-direction: column; transform: translateX(105%); transition: transform .22s ease; }
+  body.chat-open .chat-panel { transform: none; }
+  @media (min-width: 1280px) { body.chat-open .main { margin-right: 440px; } }
+  .chat-head { display: flex; align-items: center; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--border); background: #fbfaff; }
+  .chat-head .t { font-weight: 700; color: #4c1d95; }
+  .chat-head .s { font-size: 12px; color: var(--text-faint); }
+  .chat-head .spacer { flex: 1; }
+  .chat-nieuw { white-space: nowrap; border: 1px solid #ddd6fe; background: #fff; color: #6d28d9; border-radius: 6px; font-size: 12px; font-weight: 600; padding: 4px 10px; }
+  .chat-nieuw:hover { background: #f5f3ff; }
+  .btn-vraag-melding { margin-left: auto; margin-right: 8px; align-self: flex-start; white-space: nowrap; }
+  .chat-context { display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: #f5f3ff; border-bottom: 1px solid #ede9fe; font-size: 12.5px; color: #4c1d95; }
+  .chat-context .oms { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chat-context a { font-weight: 700; color: #6d28d9; cursor: pointer; }
+  .chat-context button { border: none; background: none; color: #6d28d9; font-size: 14px; cursor: pointer; border-radius: 50%; width: 22px; height: 22px; }
+  .chat-context button:hover { background: #ede9fe; }
+  .chat-berichten { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; background: #fcfcfe; }
+  .chat-welkom { color: var(--text-muted); font-size: 13.5px; line-height: 1.5; }
+  .chat-welkom h4 { margin: 4px 0 6px; color: var(--text); font-size: 15px; }
+  .chat-voorbeelden { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+  .chat-voorbeelden button { text-align: left; border: 1px solid #e9e5fb; background: #fff; border-radius: 10px; padding: 9px 12px;
+    font-size: 13px; color: #4c1d95; cursor: pointer; }
+  .chat-voorbeelden button:hover { border-color: #c4b5fd; background: #faf8ff; }
+  .msg { max-width: 92%; font-size: 13.5px; line-height: 1.55; }
+  .msg.gebruiker { align-self: flex-end; background: var(--brand); color: #fff; padding: 9px 13px; border-radius: 14px 14px 4px 14px; white-space: pre-wrap; }
+  .msg.assistent { align-self: flex-start; background: #fff; border: 1px solid var(--border); padding: 11px 14px; border-radius: 14px 14px 14px 4px; }
+  .msg.assistent p { margin: 0 0 8px; }
+  .msg.assistent p:last-child, .msg.assistent ul:last-child { margin-bottom: 0; }
+  .msg.assistent ul { margin: 0 0 8px; padding-left: 18px; }
+  .msg.assistent li { margin-bottom: 3px; }
+  .msg .ref { color: #6d28d9; font-weight: 700; background: #f5f3ff; border-radius: 4px; padding: 0 4px; cursor: pointer; white-space: nowrap; text-decoration: none; }
+  .msg .ref:hover { background: #ede9fe; }
+  .msg .cursor::after { content: "▍"; color: #a78bfa; animation: knipper 1s steps(2) infinite; }
+  @keyframes knipper { 50% { opacity: 0; } }
+  .msg .bezig { color: #6d28d9; font-size: 13px; }
+  .msg .bezig::after { content: ""; display: inline-block; width: 10px; height: 10px; margin-left: 8px; border: 2px solid #c4b5fd; border-top-color: transparent; border-radius: 50%; animation: draai .8s linear infinite; vertical-align: -1px; }
+  .msg .fout { color: var(--danger); font-size: 13px; }
+  .msg-meta { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 11.5px; color: var(--text-faint); }
+  .msg-meta details summary { cursor: pointer; color: #6d28d9; font-weight: 600; margin-top: 4px; }
+  .bron { display: block; border: 1px solid #ede9fe; border-radius: 8px; padding: 6px 9px; margin-top: 6px; cursor: pointer; color: var(--text); background: #fff; }
+  .bron:hover { border-color: #c4b5fd; }
+  .bron .nr { font-weight: 700; color: var(--brand-dark); margin-right: 6px; }
+  .bron .sc { float: right; color: #6d28d9; font-weight: 700; }
+  .bron .wie { color: var(--text-faint); }
+  .chat-invoer { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--border); background: #fff; }
+  .chat-invoer textarea { flex: 1; resize: none; border: 1px solid #c4b5fd; border-radius: 10px; padding: 9px 12px; font: inherit; font-size: 13.5px;
+    max-height: 140px; background: #fbfaff; }
+  .chat-invoer textarea:focus { outline: none; border-color: #7c3aed; box-shadow: 0 0 0 3px #ede9fe; background: #fff; }
+  .chat-invoer button { border: none; background: #7c3aed; color: #fff; border-radius: 10px; width: 42px; font-size: 16px; cursor: pointer; }
+  .chat-invoer button:disabled { background: #c4b5fd; cursor: default; }
   /* ===== Aanvullingen voor de Nederlandse versie ===== */
   .p-P1 { background: var(--danger-soft); color: var(--danger); }
   .p-P2 { background: #fff7ed; color: #ea580c; }
@@ -816,10 +901,12 @@
     <div class="search-wrap">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       <input type="text" id="searchInput" placeholder="Zoek op nummer, melder, klant of tekst…" autocomplete="off" />
+      <button type="button" class="ai-toggle" id="aiToggle" title="Zoeken in gewone taal met lokale AI (Ctrl+K)">✨ AI</button>
     </div>
     <label class="whoami">Ingelogd als
       <select id="whoami"></select>
     </label>
+    <button class="btn btn-chat" id="chatBtn" title="Stel een vraag over eerdere meldingen (lokale AI)">✨ Vraag Doptesk</button>
     <button class="btn btn-primary" id="newTicketBtn">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       Nieuwe melding
@@ -849,9 +936,10 @@
       </div>
 
       <div class="chips" id="filterChips"></div>
+      <div class="ai-begrip" id="aiBegrip" style="display:none;"></div>
 
       <div class="toolbar">
-        <span class="label">Sorteer op</span>
+        <span class="label sort-label">Sorteer op</span>
         <div class="sort-group" id="sortGroup">
           <button data-sort="datum" class="active">Datum</button>
           <button data-sort="prioriteit">Prioriteit</button>
@@ -885,7 +973,7 @@
         </div>
         <div class="empty" id="emptyState" style="display:none;">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          <div>Geen meldingen gevonden met deze filters.</div>
+          <div id="emptyTekst">Geen meldingen gevonden met deze filters.</div>
         </div>
       </div>
     </main>
@@ -1004,6 +1092,7 @@
           <h2 id="dOnderwerp"></h2>
           <div class="created" id="dCreated"></div>
         </div>
+        <button class="btn btn-chat btn-vraag-melding" id="dVraagBtn" title="Open de AI-chat met deze melding als context">✨ Vraag Doptesk over deze melding</button>
         <button class="icon-btn" data-close="detailOverlay" aria-label="Sluiten">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
@@ -1103,6 +1192,22 @@
     </div>
   </div>
 
+  <!-- ===================== AI-chat ===================== -->
+  <aside class="chat-panel" id="chatPanel" aria-label="Vraag het Doptesk">
+    <div class="chat-head">
+      <div><div class="t">✨ Vraag het Doptesk</div><div class="s">Lokale AI · antwoordt uit eerdere meldingen</div></div>
+      <div class="spacer"></div>
+      <button class="chat-nieuw" id="chatNieuw" title="Begin een nieuw gesprek">Nieuw gesprek</button>
+      <button class="icon-btn" id="chatSluit" title="Sluiten" aria-label="Chat sluiten">✕</button>
+    </div>
+    <div class="chat-context" id="chatContext" style="display:none;"></div>
+    <div class="chat-berichten" id="chatBerichten"></div>
+    <form class="chat-invoer" id="chatForm">
+      <textarea id="chatInput" rows="1" placeholder="Stel een vraag over eerdere meldingen…"></textarea>
+      <button type="submit" id="chatVerstuur" title="Versturen (Enter)" aria-label="Versturen">➤</button>
+    </form>
+  </aside>
+
   <div class="toast-wrap" id="toastWrap"></div>
 
 <script>
@@ -1121,7 +1226,8 @@ let META = null;
 let state = {
   status: "Open", prioriteit: "Alle", groep: "Alle", klant_id: "",
   q: "", sorteer: "datum", richting: "desc", offset: 0, totaal: 0,
-  openNummer: null, noteType: "publiek"
+  openNummer: null, noteType: "publiek",
+  ai: null            // AI-zoekopdracht: { vraag, data, laden, fout }
 };
 let klantCache = {};
 
@@ -1213,6 +1319,7 @@ async function klant(id) {
    Lijst
    ============================================================ */
 async function laadLijst() {
+  if (state.ai) { renderAIZoek(); return; }
   const p = new URLSearchParams({
     status: state.status, prioriteit: state.prioriteit, groep: state.groep, q: state.q,
     sorteer: state.sorteer, richting: state.richting, limit: PAGINA, offset: state.offset
@@ -1249,7 +1356,7 @@ function renderTabel(meldingen) {
     <tr data-nummer="${esc(m.nummer)}">
       <td><span class="tid">${esc(m.nummer)}</span></td>
       <td><div class="caller-cell"><span class="name">${esc(m.melder || "–")}</span><span class="email">${esc(m.klant || "")}</span></div></td>
-      <td class="subject-cell"><div class="subj" title="${esc(m.korte_omschrijving)}">${esc(m.korte_omschrijving)}</div>
+      <td class="subject-cell"><div class="subj" title="${esc(m.korte_omschrijving)}">${esc(m.korte_omschrijving)}${m.score != null ? `<span class="ai-score" title="Hoe goed deze melding bij je vraag past">${Math.round(m.score * 100)}%</span>` : ""}</div>
           <div class="subtle">${esc(m.categorie || "")}${m.subcategorie ? " › " + esc(m.subcategorie) : ""}</div></td>
       <td>${prioBadge(m.prioriteit)}</td>
       <td>${statusBadge(m.status)}</td>
@@ -1261,12 +1368,13 @@ function renderTabel(meldingen) {
     </tr>`;
   }).join("");
   $("#emptyState").style.display = meldingen.length ? "none" : "block";
+  $("#emptyTekst").textContent = state.ai ? "De AI vond geen meldingen die bij je vraag passen." : "Geen meldingen gevonden met deze filters.";
   const van = state.totaal ? state.offset + 1 : 0;
   const tot = Math.min(state.offset + PAGINA, state.totaal);
-  $("#resultCount").textContent = `${van}–${tot} van ${state.totaal}`;
+  $("#resultCount").textContent = state.ai ? `${state.totaal} gevonden` : `${van}–${tot} van ${state.totaal}`;
   $("#prevPage").disabled = state.offset === 0;
   $("#nextPage").disabled = tot >= state.totaal;
-  $("#pageTitle").textContent = state.status === "Open" ? "Open meldingen" : state.status === "Alle" ? "Alle meldingen" : state.status;
+  $("#pageTitle").textContent = state.ai ? "Zoeken met AI" : state.status === "Open" ? "Open meldingen" : state.status === "Alle" ? "Alle meldingen" : state.status;
   $$("#sortGroup button").forEach(b => b.classList.toggle("active", b.dataset.sort === state.sorteer));
   $$("thead th.sortable").forEach(th => {
     const actief = th.dataset.sort === state.sorteer;
@@ -1290,6 +1398,7 @@ function wisFilter(key) {
   const reset = { prioriteit: () => state.prioriteit = "Alle", groep: () => { state.groep = "Alle"; $("#groupFilter").value = "Alle"; },
                   klant_id: () => { state.klant_id = ""; $("#klantFilter").value = ""; },
                   q: () => { state.q = ""; $("#searchInput").value = ""; } };
+  if (key === "ai") { stopAIZoek(); return; }
   if (key === "alles") Object.values(reset).forEach(f => f()); else reset[key]?.();
   state.offset = 0;
   laadLijst();
@@ -1317,7 +1426,7 @@ async function openDetail(nummer) {
 /* ============================================================
    AI: vergelijkbare meldingen
    ============================================================ */
-const AI = { beschikbaar: null };
+const AI = { beschikbaar: null, zoekModus: false };
 
 async function controleerAI() {
   try {
@@ -1355,6 +1464,244 @@ async function laadVergelijkbaar(nummer) {
     if (state.openNummer !== nummer) return;
     lijst.innerHTML = `<div class="ai-melding">AI-zoeken is nu niet beschikbaar: ${esc(e.message)}</div>`;
   }
+}
+
+/* ============================================================
+   AI: zoeken in gewone taal
+   ============================================================ */
+const AI_PLACEHOLDER = "Vraag het in gewone taal, bijv. \u201cprinterproblemen bij de zorggroep vorige maand\u201d";
+const NORMAAL_PLACEHOLDER = "Zoek op nummer, melder, klant of tekst…";
+
+function zetAIModus(aan) {
+  AI.zoekModus = aan;
+  $(".search-wrap").classList.toggle("ai", aan);
+  $("#searchInput").placeholder = aan ? AI_PLACEHOLDER : NORMAAL_PLACEHOLDER;
+  $("#aiToggle").title = aan ? "Terug naar gewoon zoeken" : "Zoeken in gewone taal met lokale AI (Ctrl+K)";
+  $("#searchInput").value = aan ? (state.ai?.vraag || "") : state.q;
+  $("#searchInput").focus();
+  if (!aan && state.ai) stopAIZoek();
+}
+
+function stopAIZoek() {
+  state.ai = null;
+  document.body.classList.remove("ai-modus");
+  $("#aiBegrip").style.display = "none";
+  if (AI.zoekModus) $("#searchInput").value = "";
+  state.offset = 0;
+  laadLijst();
+}
+
+async function aiZoek(vraag, filters = null) {
+  vraag = vraag.trim();
+  if (vraag.length < 2) return;
+  const mijn = state.ai = { vraag, laden: true };
+  state.offset = 0;
+  document.body.classList.add("ai-modus");
+  renderAIZoek();
+  try {
+    let url = "/api/ai/zoek?vraag=" + encodeURIComponent(vraag);
+    if (filters) url += "&filters=" + encodeURIComponent(JSON.stringify(filters));   // taalmodel overslaan
+    mijn.data = await api(url);
+  } catch (e) {
+    mijn.fout = e.message;
+  }
+  mijn.laden = false;
+  if (state.ai === mijn) renderAIZoek();   // intussen geen nieuwe vraag gesteld
+}
+
+function periodeTekst(van, tot) {
+  const d = iso => new Date(iso + "T00:00:00").toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" });
+  if (van && tot) return `${d(van)} – ${d(tot)}`;
+  if (van) return `vanaf ${d(van)}`;
+  return `tot en met ${d(tot)}`;
+}
+
+function renderAIZoek() {
+  const a = state.ai;
+  $("#filterChips").innerHTML = "";
+  const box = $("#aiBegrip");
+  box.style.display = "";
+  const wis = `<button class="wis" data-wis="ai" title="AI-zoeken stoppen">✕ Terug naar de lijst</button>`;
+
+  if (a.laden) {
+    box.innerHTML = `<div class="rij"><span class="lbl">✨ Vraag:</span><span class="chip hoofd">${esc(a.vraag)}</span>${wis}</div>`;
+    $("#ticketBody").innerHTML = `<tr class="ai-denkt"><td colspan="8"><span class="ai-laden">De lokale AI denkt na over je vraag</span></td></tr>`;
+    $("#emptyState").style.display = "none";
+    $("#resultCount").textContent = "";
+    $("#pageTitle").textContent = "Zoeken met AI";
+    return;
+  }
+  if (a.fout) {
+    box.innerHTML = `<div class="rij"><span class="lbl">✨ Vraag:</span><span class="chip hoofd">${esc(a.vraag)}</span>${wis}</div>
+      <div class="waarschuwing">AI-zoeken lukte niet: ${esc(a.fout)}</div>`;
+    state.totaal = 0;
+    renderTabel([]);
+    return;
+  }
+
+  const f = a.data.filters;
+  const chips = [];   // [label, waarde, filtersleutel (null = niet weg te halen)]
+  if (f.onderwerp) chips.push(["Onderwerp", f.onderwerp, null]);
+  if (f.klant) chips.push(["Klant", f.klant, "klant"]);
+  if (f.status && f.status !== "alle") chips.push(["Status", f.status, "status"]);
+  if (f.van || f.tot) chips.push(["Periode", periodeTekst(f.van, f.tot), "van"]);
+  if (f.behandelaarsgroep) chips.push(["Groep", f.behandelaarsgroep, "behandelaarsgroep"]);
+  if (f.behandelaar) chips.push(["Behandelaar", f.behandelaar, "behandelaar"]);
+  if (f.prioriteit) chips.push(["Prioriteit", META.prioriteit_label[f.prioriteit] || f.prioriteit, "prioriteit"]);
+  const tip = a.data.suggestie;
+  const sortering = f.onderwerp ? "best passend eerst" : "nieuwste eerst";
+  box.innerHTML = `<div class="rij"><span class="lbl">✨ AI begreep:</span>` +
+    chips.map(([k, v, sleutel]) => `<span class="chip ${sleutel ? "" : "hoofd"}"><span class="k">${esc(k)}:</span>${esc(v)}${sleutel
+      ? `<button data-weg="${sleutel}" title="Dit filter weghalen en opnieuw zoeken" aria-label="Filter ${esc(k)} weghalen">✕</button>` : ""}</span>`).join("") +
+    (chips.length ? "" : `<span class="chip">alle meldingen</span>`) + wis + `</div>` +
+    `<div class="uitleg">${f.uitleg ? esc(f.uitleg) + " · " : ""}<span class="subtle">${sortering} · gezocht in alle meldingen</span></div>` +
+    (a.data.waarschuwing ? `<div class="waarschuwing">${esc(a.data.waarschuwing)}</div>` : "") +
+    (tip ? `<div class="tip">Hier vond de AI niets dat goed genoeg past. Zonder ${esc(tip.zonder)} zijn er wel
+      ${tip.aantal} ${tip.aantal === 1 ? "melding" : "meldingen"}. <button data-tip>Zoek zonder ${esc(tip.zonder)}</button></div>` : "");
+  state.totaal = a.data.totaal;
+  renderTabel(a.data.meldingen);
+}
+
+/* ============================================================
+   AI: chat "Vraag het Doptesk"
+   ============================================================ */
+const CHAT = { berichten: [], bezig: false, melding: null };   // melding: { nummer, oms } als de chat over één melding gaat
+const CHAT_VOORBEELDEN = [
+  "Hoe hebben we de storing aan lade 2 bij de zorggroep opgelost?",
+  "Wat was er aan de hand bij de storing van de core-switch?",
+  "Welke VPN-problemen hadden we afgelopen maand en wat hielp?",
+];
+
+function chatOpen(open) {
+  document.body.classList.toggle("chat-open", open);
+  $("#chatBtn").classList.toggle("actief", open);
+  if (open) { renderChat(); setTimeout(() => $("#chatInput").focus(), 50); }
+}
+
+// Antwoordtekst veilig omzetten naar HTML: **vet**, opsommingen en klikbare meldingnummers.
+function chatOpmaak(tekst) {
+  const regel = t => esc(t)
+    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+    .replace(/\[?(M\d{4} \d{3})\]?/g, (_, nr) => `<a class="ref" data-open="${nr}" title="Melding ${nr} openen">${nr}</a>`);
+  const blokken = [];
+  let lijst = null;
+  for (const r of tekst.split("\n")) {
+    const li = r.match(/^\s*[-*•]\s+(.*)/);
+    if (li) { (lijst = lijst || []).push(`<li>${regel(li[1])}</li>`); continue; }
+    if (lijst) { blokken.push(`<ul>${lijst.join("")}</ul>`); lijst = null; }
+    if (r.trim()) blokken.push(`<p>${regel(r)}</p>`);
+  }
+  if (lijst) blokken.push(`<ul>${lijst.join("")}</ul>`);
+  return blokken.join("");
+}
+
+function chatMeta(b) {
+  if (!b.filters) return "";
+  const f = b.filters, delen = [];
+  if (f.onderwerp) delen.push(f.onderwerp);
+  if (f.klant) delen.push(f.klant);
+  if (f.van || f.tot) delen.push(periodeTekst(f.van, f.tot));
+  if (f.status && f.status !== "alle") delen.push(f.status);
+  if (f.behandelaar) delen.push(f.behandelaar);
+  if (f.behandelaarsgroep) delen.push(f.behandelaarsgroep);
+  const bronnen = (b.bronnen || []).map(x => `
+    <a class="bron" data-open="${esc(x.nummer)}"><span class="nr">${esc(x.nummer)}</span>${esc(x.korte_omschrijving)}
+      ${x.score != null ? `<span class="sc">${Math.round(x.score * 100)}%</span>` : ""}
+      <div class="wie">${esc([x.klant, kortDatum(x.aangemeld_op), x.status].filter(Boolean).join(" · "))}</div></a>`).join("");
+  return `<div class="msg-meta">🔎 Gezocht op: ${esc(delen.join(" · ") || "alle meldingen")} · ${b.totaal} ${b.totaal === 1 ? "melding" : "meldingen"} gevonden
+    ${bronnen ? `<details><summary>Gebruikte bronnen (${b.bronnen.length})</summary>${bronnen}</details>` : ""}</div>`;
+}
+
+function renderChatContext() {
+  const c = $("#chatContext");
+  c.style.display = CHAT.melding ? "" : "none";
+  if (CHAT.melding) c.innerHTML = `📎 <span class="oms">Over melding <a data-open="${esc(CHAT.melding.nummer)}">${esc(CHAT.melding.nummer)}</a> · ${esc(CHAT.melding.oms)}</span>
+    <button data-context-weg title="Context weghalen: vervolgvragen gaan dan weer over alle meldingen" aria-label="Context weghalen">✕</button>`;
+}
+
+function chatOverMelding() {
+  if (CHAT.bezig) { toast("Even wachten tot het huidige antwoord klaar is"); return; }
+  CHAT.berichten = [];
+  CHAT.melding = { nummer: state.openNummer, oms: $("#dOnderwerp").textContent };
+  closeOverlay("detailOverlay");
+  chatOpen(true);
+  chatVraag("Hoe kan ik deze melding het best oplossen?");
+}
+
+function renderChat() {
+  renderChatContext();
+  const doos = $("#chatBerichten");
+  if (!CHAT.berichten.length) {
+    doos.innerHTML = `<div class="chat-welkom"><h4>Waar kan ik je mee helpen?</h4>
+      Ik zoek in alle eerdere meldingen en vertel je wat er toen speelde, wie het oploste en hoe.
+      Alles draait lokaal op deze pc; er gaat niets naar de cloud.
+      <div class="chat-voorbeelden">${CHAT_VOORBEELDEN.map(v => `<button data-vraag="${esc(v)}">${esc(v)}</button>`).join("")}</div></div>`;
+    return;
+  }
+  doos.innerHTML = CHAT.berichten.map(b => {
+    if (b.rol === "gebruiker") return `<div class="msg gebruiker">${esc(b.tekst)}</div>`;
+    let inhoud;
+    if (b.fout && !b.tekst) inhoud = `<div class="fout">Dat lukte niet: ${esc(b.fout)}</div>`;
+    else if (!b.tekst) inhoud = `<div class="bezig">${b.filters ? "Antwoord schrijven" : "Zoeken in eerdere meldingen"}</div>`;
+    else inhoud = `<div class="${b.klaar ? "" : "cursor"}">${chatOpmaak(b.tekst)}</div>` + (b.fout ? `<div class="fout">${esc(b.fout)}</div>` : "");
+    return `<div class="msg assistent">${inhoud}${b.klaar ? chatMeta(b) : ""}</div>`;
+  }).join("");
+  doos.scrollTop = doos.scrollHeight;
+}
+
+async function chatVraag(vraag) {
+  vraag = vraag.trim();
+  if (vraag.length < 2 || CHAT.bezig) return;
+  const geschiedenis = CHAT.berichten.filter(b => b.tekst && !b.fout).map(b => ({ rol: b.rol, tekst: b.tekst }));
+  CHAT.berichten.push({ rol: "gebruiker", tekst: vraag });
+  const antwoord = { rol: "assistent", tekst: "", klaar: false };
+  CHAT.berichten.push(antwoord);
+  CHAT.bezig = true;
+  $("#chatVerstuur").disabled = true;
+  $("#chatInput").value = ""; chatInputHoogte();
+  renderChat();
+  try {
+    const res = await fetch("/api/ai/chat", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ vraag, geschiedenis, melding: CHAT.melding?.nummer || null })
+    });
+    if (!res.ok) {
+      let detail = res.statusText;
+      try { detail = (await res.json()).detail; } catch (e) {}
+      throw new Error(detail);
+    }
+    // Het antwoord komt binnen als losse JSON-regels: bronnen, stukjes tekst, klaar.
+    const lezer = res.body.getReader(), dec = new TextDecoder();
+    let buffer = "";
+    while (true) {
+      const { value, done } = await lezer.read();
+      if (done) break;
+      buffer += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buffer.indexOf("\n")) >= 0) {
+        const regel = buffer.slice(0, i); buffer = buffer.slice(i + 1);
+        if (!regel.trim()) continue;
+        const d = JSON.parse(regel);
+        if (d.type === "bronnen") { antwoord.filters = d.filters; antwoord.bronnen = d.bronnen; antwoord.totaal = d.totaal; }
+        else if (d.type === "tekst") antwoord.tekst += d.tekst;
+        else if (d.type === "fout") antwoord.fout = d.fout;
+        renderChat();
+      }
+    }
+  } catch (e) {
+    antwoord.fout = e.message;
+  }
+  antwoord.klaar = true;
+  CHAT.bezig = false;
+  $("#chatVerstuur").disabled = false;
+  renderChat();
+  $("#chatInput").focus();
+}
+
+function chatInputHoogte() {
+  const t = $("#chatInput");
+  t.style.height = "auto";
+  t.style.height = Math.min(t.scrollHeight, 140) + "px";
 }
 
 function renderDetail(m) {
@@ -1603,25 +1950,66 @@ async function init() {
   fillSelect($("#groupFilter"), [["Alle", "Alle groepen"], ...META.groepen], "Alle");
   fillSelect($("#klantFilter"), META.klanten.map(k => [k.id, k.naam]), "", "Alle klanten");
 
-  // Zijbalk
+  // Zijbalk (een filter kiezen stopt AI-zoeken)
+  const uitAI = () => { state.ai = null; document.body.classList.remove("ai-modus"); $("#aiBegrip").style.display = "none"; };
   $("#toggleSidebar").addEventListener("click", () => $("#sidebar").classList.toggle("collapsed"));
   $("#statusNav").addEventListener("click", e => {
     const b = e.target.closest("[data-status]"); if (!b) return;
+    uitAI();
     state.status = b.dataset.status; state.offset = 0; laadLijst();
   });
   $("#priorityNav").addEventListener("click", e => {
     const b = e.target.closest("[data-prio]"); if (!b) return;
+    uitAI();
     state.prioriteit = b.dataset.prio; state.offset = 0; laadLijst();
   });
-  $("#groupFilter").addEventListener("change", e => { state.groep = e.target.value; state.offset = 0; laadLijst(); });
-  $("#klantFilter").addEventListener("change", e => { state.klant_id = e.target.value; state.offset = 0; laadLijst(); });
+  $("#groupFilter").addEventListener("change", e => { uitAI(); state.groep = e.target.value; state.offset = 0; laadLijst(); });
+  $("#klantFilter").addEventListener("change", e => { uitAI(); state.klant_id = e.target.value; state.offset = 0; laadLijst(); });
   $("#filterChips").addEventListener("click", e => { const b = e.target.closest("[data-wis]"); if (b) wisFilter(b.dataset.wis); });
+  $("#aiBegrip").addEventListener("click", e => {
+    const b = e.target.closest("[data-wis], [data-weg], [data-tip]"); if (!b || !state.ai?.data) return;
+    if (b.dataset.wis) return wisFilter(b.dataset.wis);
+    const f = { ...state.ai.data.filters, uitleg: "Filter aangepast." };
+    if (b.hasAttribute("data-tip")) return aiZoek(state.ai.vraag, { ...state.ai.data.suggestie.filters, uitleg: `Gezocht zonder ${state.ai.data.suggestie.zonder}.` });
+    const k = b.dataset.weg;
+    if (k === "van") { f.van = null; f.tot = null; } else if (k === "status") f.status = "alle"; else f[k] = null;
+    aiZoek(state.ai.vraag, f);
+  });
 
   // Zoeken (met kleine vertraging)
   let timer;
   $("#searchInput").addEventListener("input", e => {
     clearTimeout(timer);
+    if (AI.zoekModus) return;   // AI-zoeken pas bij Enter (het taalmodel heeft even tijd nodig)
     timer = setTimeout(() => { state.q = e.target.value.trim(); state.offset = 0; laadLijst(); }, 250);
+  });
+
+  $("#searchInput").addEventListener("keydown", e => {
+    if (e.key === "Enter" && AI.zoekModus) { e.preventDefault(); aiZoek(e.target.value); }
+  });
+  $("#aiToggle").addEventListener("click", () => zetAIModus(!AI.zoekModus));
+  document.addEventListener("keydown", e => {
+    if (e.key.toLowerCase() === "k" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); zetAIModus(true); }
+  });
+
+  // AI-chat
+  $("#chatBtn").addEventListener("click", () => chatOpen(!document.body.classList.contains("chat-open")));
+  $("#chatSluit").addEventListener("click", () => chatOpen(false));
+  $("#chatNieuw").addEventListener("click", () => { if (CHAT.bezig) return; CHAT.berichten = []; CHAT.melding = null; renderChat(); $("#chatInput").focus(); });
+  $("#dVraagBtn").addEventListener("click", chatOverMelding);
+  $("#chatContext").addEventListener("click", e => {
+    if (e.target.closest("[data-context-weg]")) { CHAT.melding = null; renderChatContext(); return; }
+    const a = e.target.closest("[data-open]"); if (a) openDetail(a.dataset.open);
+  });
+  $("#chatForm").addEventListener("submit", e => { e.preventDefault(); chatVraag($("#chatInput").value); });
+  $("#chatInput").addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); chatVraag(e.target.value); }
+  });
+  $("#chatInput").addEventListener("input", chatInputHoogte);
+  $("#chatBerichten").addEventListener("click", e => {
+    const v = e.target.closest("[data-vraag]"); if (v) return chatVraag(v.dataset.vraag);
+    const a = e.target.closest("[data-open]");
+    if (a) { e.preventDefault(); openDetail(a.dataset.open).catch(() => toast(`Melding ${a.dataset.open} niet gevonden`)); }
   });
 
   // Sorteren & bladeren

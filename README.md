@@ -71,6 +71,8 @@ app/
   genereer_data.py      vult de database
   ai.py                 koppeling met het embedding-model (llama-server)
   indexeer.py           maakt de embeddings van alle meldingen
+  zoeken.py             zoeken in gewone taal (taalmodel + embeddings)
+  chat.py               chat "Vraag het Doptesk" (RAG: zoeken + antwoord schrijven)
   servicedesk.db        SQLite-database (wordt gegenereerd)
   static/index.html     de webinterface
 ```
@@ -88,13 +90,34 @@ app/
 | GET | `/api/klanten/{id}` | vestigingen, personen en objecten van een klant |
 | GET | `/api/personen?q=` | personen zoeken |
 | GET | `/api/meldingen/{nummer}/vergelijkbaar` | meest vergelijkbare meldingen (AI) |
-| GET | `/api/ai/status` | draait het embedding-model, hoeveel meldingen zijn geïndexeerd |
+| GET | `/api/ai/status` | draaien embedding-model en taalmodel, hoeveel meldingen zijn geïndexeerd |
+| GET | `/api/ai/zoek?vraag=...` | zoeken in gewone taal (AI) |
+| POST | `/api/ai/chat` | chat: antwoord op een vraag, als stroom JSON-regels (AI) |
 
 Automatische documentatie: http://127.0.0.1:8000/docs
+
+## AI: zoeken in gewone taal
+
+Klik in de zoekbalk op **✨ AI** (of druk Ctrl+K) en typ een vraag, bijvoorbeeld *"printerproblemen bij de zorggroep vorige maand"* of *"alle open meldingen van de gemeente"*. Druk op Enter.
+
+1. Je gewone taalmodel (llama-server, bijv. Qwen 27B) haalt de filters uit de vraag: klant, periode, status, behandelaar(sgroep), prioriteit en het onderwerp. Boven de resultaten zie je hoe de AI de vraag heeft opgevat.
+2. De meldingen die door de filters komen, worden met het embedding-model gesorteerd op hoe goed ze bij het onderwerp passen.
+
+Op categorie wordt bewust niet gefilterd: slordige meldingen staan vaak in de verkeerde categorie, en via de betekenis vind je ze toch.
+
+Nodig: het embedding-model (zie hierboven) én een taalmodel op `http://127.0.0.1:8080`. Daarvoor is er `start-llm.bat` (Qwen 27B op de GPU, zonder beeldherkenning en met een kleinere context, zodat er VRAM overblijft). Pas bovenin het pad naar je model aan. Ander adres? Zet de omgevingsvariabele `LLM_URL` (standaard `http://127.0.0.1:8080/v1/chat/completions`). Draait het taalmodel niet, dan zoekt Doptesk alleen op betekenis, zonder filters.
+
+Komen er te veel of te weinig resultaten, stel dan `MARGE` en `MIN_SCORE` bij in `app/zoeken.py`.
+
+## AI: Vraag het Doptesk (chat)
+
+Rechtsboven zit de knop **✨ Vraag Doptesk**. Die opent een chatpaneel waarin je vragen stelt over eerdere meldingen, bijvoorbeeld *"Hoe hebben we de storing aan lade 2 bij de zorggroep opgelost?"*. Je krijgt een echt antwoord: wie wat deed, wanneer, bij welke klant en wat de oplossing was. Meldingnummers in het antwoord zijn klikbaar, en onder het antwoord staan de gebruikte bronnen. Je kunt doorvragen ("en bij de gemeente?").
+
+Dit heet RAG (Retrieval-Augmented Generation): eerst zoeken met dezelfde stappen als het AI-zoeken, daarna krijgt het taalmodel de beste meldingen (met logboek en oplossing) mee en schrijft het een antwoord op basis van alleen die meldingen. Het antwoord verschijnt woord voor woord. Nodig: het taalmodel én het embedding-model.
 
 ## Volgende stappen
 
 1. ~~Vergelijkbare meldingen in het detailscherm~~ (klaar)
-2. Zoeken in gewone taal in de zoekbalk, met dezelfde embeddings.
+2. ~~Zoeken in gewone taal in de zoekbalk~~ (klaar), plus de chat "Vraag het Doptesk"
 3. Velden automatisch invullen vanuit vrije tekst via llama-server (JSON-uitvoer).
 4. Spraak naar ticket: Whisper lokaal, het transcript vult het formulier "Nieuwe melding".
