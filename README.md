@@ -39,6 +39,26 @@ Opties:
 - **2 storingen** met een hoofdmelding en gekoppelde meldingen (core switch op het Stadhuis van Gemeente Lindewaard; een storing bij Microsoft).
 - **Slordige meldingen** ("werkt niet", "pc doet raar, graag bellen") waarbij de echte informatie pas later in het logboek staat.
 
+## AI: vergelijkbare meldingen
+
+In het detailscherm van een melding staat rechts een paneel **Vergelijkbare meldingen**. Dat zoekt op betekenis in plaats van op losse woorden, met een lokaal embedding-model. Er gaat geen data naar de cloud.
+
+1. Start het embedding-model als tweede llama-server, naast je gewone model:
+   ```
+   llama-server -m C:\pad\naar\Qwen3-Embedding-0.6B-Q8_0.gguf --embedding --pooling last --port 8081 -ngl 0
+   ```
+   `-ngl 0` laat het op de CPU draaien, zodat je GPU vrij blijft voor het grote model.
+2. Maak eenmalig de embeddings van alle meldingen:
+   ```
+   .venv\Scripts\python.exe app\indexeer.py
+   ```
+   Dit kun je altijd opnieuw draaien; alleen nieuwe of gewijzigde meldingen worden opnieuw berekend. Een nieuwe melding die je opent, wordt ook meteen bijgewerkt.
+3. Start de servicedesk zoals altijd. Draait het embedding-model niet, dan werkt alles gewoon, maar zonder het AI-paneel.
+
+Draait het model op een ander adres, zet dan de omgevingsvariabele `EMBED_URL` (standaard `http://127.0.0.1:8081/v1/embeddings`).
+
+Na `genereer_data.py --opnieuw` moet je `indexeer.py` ook opnieuw draaien.
+
 ## Opbouw
 
 ```
@@ -49,6 +69,8 @@ app/
   db.py                 database-schema en keuzelijsten
   scenarios.py          klanten, behandelaars en probleemscenario's
   genereer_data.py      vult de database
+  ai.py                 koppeling met het embedding-model (llama-server)
+  indexeer.py           maakt de embeddings van alle meldingen
   servicedesk.db        SQLite-database (wordt gegenereerd)
   static/index.html     de webinterface
 ```
@@ -65,11 +87,14 @@ app/
 | POST | `/api/meldingen/{nummer}/acties` | actie toevoegen |
 | GET | `/api/klanten/{id}` | vestigingen, personen en objecten van een klant |
 | GET | `/api/personen?q=` | personen zoeken |
+| GET | `/api/meldingen/{nummer}/vergelijkbaar` | meest vergelijkbare meldingen (AI) |
+| GET | `/api/ai/status` | draait het embedding-model, hoeveel meldingen zijn geïndexeerd |
 
 Automatische documentatie: http://127.0.0.1:8000/docs
 
 ## Volgende stappen
 
-1. AI-zoeken: embeddings van alle meldingen + oplossingen, "vergelijkbare meldingen" in het detailscherm.
-2. Velden automatisch invullen vanuit vrije tekst via llama-server (JSON-uitvoer).
-3. Spraak naar ticket: Whisper lokaal, het transcript vult het formulier "Nieuwe melding".
+1. ~~Vergelijkbare meldingen in het detailscherm~~ (klaar)
+2. Zoeken in gewone taal in de zoekbalk, met dezelfde embeddings.
+3. Velden automatisch invullen vanuit vrije tekst via llama-server (JSON-uitvoer).
+4. Spraak naar ticket: Whisper lokaal, het transcript vult het formulier "Nieuwe melding".

@@ -717,6 +717,33 @@
     .main { padding: 16px; }
     .row-2 { grid-template-columns: 1fr; }
   }
+  /* ===== AI: vergelijkbare meldingen ===== */
+  .detail-modal.met-ai { max-width: 1280px; }
+  .detail-modal.met-ai .detail-grid { grid-template-columns: 280px 1fr 320px; }
+  .ai-panel { border-left: 1px solid var(--border); padding: 20px; background: #fbfaff; overflow-y: auto; max-height: 72vh; }
+  .ai-panel h3 { margin: 0 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #6d28d9; display: flex; align-items: center; gap: 6px; }
+  .ai-panel .ai-sub { font-size: 12px; color: var(--text-faint); margin-bottom: 14px; }
+  .ai-kaart { border: 1px solid #e9e5fb; background: #fff; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+  .ai-kaart:hover { border-color: #c4b5fd; box-shadow: 0 2px 8px rgba(109,40,217,.08); }
+  .ai-kaart .top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .ai-kaart .nr { font-weight: 700; font-size: 12px; color: var(--brand-dark); }
+  .ai-kaart .score { margin-left: auto; font-size: 11px; font-weight: 700; color: #6d28d9; background: #f5f3ff; border-radius: 999px; padding: 2px 8px; }
+  .ai-kaart .oms { font-size: 13px; font-weight: 600; line-height: 1.35; }
+  .ai-kaart .wie { font-size: 11px; color: var(--text-faint); margin-top: 2px; }
+  .ai-kaart .opl { margin-top: 8px; font-size: 12px; line-height: 1.4; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 6px 8px; color: #14532d; }
+  .ai-kaart .opl b { color: #15803d; }
+  .ai-kaart .geen-opl { margin-top: 6px; font-size: 12px; color: var(--text-faint); font-style: italic; }
+  .ai-melding { font-size: 13px; color: var(--text-muted); line-height: 1.45; }
+  .ai-laden { font-size: 13px; color: var(--text-faint); }
+  .ai-laden::after { content: ""; display: inline-block; width: 10px; height: 10px; margin-left: 8px; border: 2px solid #c4b5fd; border-top-color: transparent; border-radius: 50%; animation: draai .8s linear infinite; vertical-align: -1px; }
+  @keyframes draai { to { transform: rotate(360deg); } }
+  @media (max-width: 1100px) {
+    .detail-modal.met-ai .detail-grid { grid-template-columns: 280px 1fr; }
+    .ai-panel { grid-column: 1 / -1; border-left: none; border-top: 1px solid var(--border); max-height: none; }
+  }
+  @media (max-width: 860px) {
+    .detail-modal.met-ai .detail-grid { grid-template-columns: 1fr; }
+  }
   /* ===== Aanvullingen voor de Nederlandse versie ===== */
   .p-P1 { background: var(--danger-soft); color: var(--danger); }
   .p-P2 { background: #fff7ed; color: #ea580c; }
@@ -1066,6 +1093,12 @@
             </div>
           </div>
         </div>
+
+        <aside class="ai-panel" id="aiPanel" style="display:none;">
+          <h3>✨ Vergelijkbare meldingen</h3>
+          <div class="ai-sub">Gevonden door lokale AI op betekenis, niet op losse woorden</div>
+          <div id="aiLijst"></div>
+        </aside>
       </div>
     </div>
   </div>
@@ -1278,6 +1311,50 @@ async function openDetail(nummer) {
   const m = await api(`/api/meldingen/${encodeURIComponent(nummer)}`);
   renderDetail(m);
   openOverlay("detailOverlay");
+  laadVergelijkbaar(nummer);
+}
+
+/* ============================================================
+   AI: vergelijkbare meldingen
+   ============================================================ */
+const AI = { beschikbaar: null };
+
+async function controleerAI() {
+  try {
+    const st = await api("/api/ai/status");
+    AI.beschikbaar = st.embeddings;
+  } catch (e) { AI.beschikbaar = false; }
+  $(".detail-modal").classList.toggle("met-ai", AI.beschikbaar);
+  $("#aiPanel").style.display = AI.beschikbaar ? "" : "none";
+}
+
+function kortTekst(t, max) { t = t || ""; return t.length > max ? t.slice(0, max).trimEnd() + "…" : t; }
+
+async function laadVergelijkbaar(nummer) {
+  if (AI.beschikbaar !== true) await controleerAI();   // opnieuw proberen als het model later is gestart
+  if (!AI.beschikbaar) return;
+  const lijst = $("#aiLijst");
+  lijst.innerHTML = `<div class="ai-laden">Zoeken in oude meldingen</div>`;
+  try {
+    const res = await api(`/api/meldingen/${encodeURIComponent(nummer)}/vergelijkbaar?aantal=5`);
+    if (state.openNummer !== nummer) return;   // intussen een andere melding geopend
+    if (!res.meldingen.length) {
+      lijst.innerHTML = `<div class="ai-melding">Nog geen meldingen geïndexeerd. Draai <code>app\\indexeer.py</code>.</div>`;
+      return;
+    }
+    lijst.innerHTML = res.meldingen.map(v => `
+      <div class="ai-kaart" data-open="${esc(v.nummer)}">
+        <div class="top"><span class="nr">${esc(v.nummer)}</span>${statusBadge(v.status)}<span class="score">${Math.round(v.score * 100)}%</span></div>
+        <div class="oms">${esc(v.korte_omschrijving)}</div>
+        <div class="wie">${esc([v.klant, kortDatum(v.aangemeld_op), v.behandelaar].filter(Boolean).join(" · "))}</div>
+        ${v.oplossing
+          ? `<div class="opl"><b>Oplossing:</b> ${esc(kortTekst(v.oplossing, 220))}</div>`
+          : `<div class="geen-opl">Nog niet opgelost</div>`}
+      </div>`).join("");
+  } catch (e) {
+    if (state.openNummer !== nummer) return;
+    lijst.innerHTML = `<div class="ai-melding">AI-zoeken is nu niet beschikbaar: ${esc(e.message)}</div>`;
+  }
 }
 
 function renderDetail(m) {
@@ -1572,6 +1649,7 @@ async function init() {
   $("#dGroep").addEventListener("change", e => wijzig({ behandelaarsgroep: e.target.value, behandelaar_id: null }));
   $("#dBehandelaar").addEventListener("change", e => wijzig({ behandelaar_id: e.target.value ? Number(e.target.value) : null }));
   $("#dLinks").addEventListener("click", e => { const a = e.target.closest("[data-open]"); if (a) openDetail(a.dataset.open); });
+  $("#aiLijst").addEventListener("click", e => { const a = e.target.closest("[data-open]"); if (a) openDetail(a.dataset.open); });
   $("#noteTypeSeg").addEventListener("click", e => { const b = e.target.closest("[data-type]"); if (b) setNoteType(b.dataset.type); });
   $("#addNoteBtn").addEventListener("click", voegActieToe);
   $("#noteText").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) voegActieToe(); });

@@ -12,12 +12,14 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+import ai
 import db
 
 HIER = Path(__file__).resolve().parent
 app = FastAPI(title="Servicedesk demo")
 conn = db.verbind()
 db.maak_schema(conn)
+ai.maak_schema(conn)
 
 
 # ------------------------------------------------------------------
@@ -368,6 +370,50 @@ def statistiek():
             AND streefdatum < ?""", db.OPEN_STATUSSEN + [db.nu_iso()]).fetchone()[0]
     return {"open": open_, "vandaag": vandaag_n, "over_streeftijd": te_laat,
             "totaal": conn.execute("SELECT COUNT(*) FROM meldingen").fetchone()[0]}
+
+
+# ------------------------------------------------------------------
+# AI: vergelijkbare meldingen (embeddings via llama-server, zie ai.py)
+# ------------------------------------------------------------------
+@app.get("/api/ai/status")
+def ai_status():
+    return {
+        "embeddings": ai.is_bereikbaar(),
+        "embed_url": ai.EMBED_URL,
+        "geindexeerd": ai.aantal_geindexeerd(conn),
+        "totaal": conn.execute("SELECT COUNT(*) FROM meldingen").fetchone()[0],
+    }
+
+
+@app.get("/api/meldingen/{nummer}/vergelijkbaar")
+def vergelijkbare_meldingen(nummer: str, aantal: int = Query(5, ge=1, le=20)):
+    m = haal_melding(nummer)
+    try:
+        ai.indexeer_een(conn, m["id"])  # nieuwe of gewijzigde melding meteen bijwerken
+        resultaten = ai.vergelijkbaar(conn, m["id"], aantal)
+    except ai.EmbeddingFout as e:
+        raise HTTPException(503, str(e))
+    if not resultaten:
+        return {"meldingen": [], "geindexeerd": ai.aantal_geindexeerd(conn)}
+
+    scores = dict(resultaten)
+    plekken = ",".join("?" * len(scores))
+    rijen = {r["id"]: dict(r) for r in conn.execute(
+        MELDING_SELECT + f" WHERE m.id IN ({plekken})", list(scores))}
+    uit = []
+    for mid, score in resultaten:
+        r = rijen[mid]
+        uit.append({
+            "nummer": r["nummer"],
+            "korte_omschrijving": r["korte_omschrijving"],
+            "status": r["status"],
+            "klant": r["klant"],
+            "aangemeld_op": r["aangemeld_op"],
+            "behandelaar": r["behandelaar"],
+            "oplossing": r["oplossing"],
+            "score": round(score, 3),
+        })
+    return {"meldingen": uit, "geindexeerd": ai.aantal_geindexeerd(conn)}
 
 
 # ------------------------------------------------------------------
